@@ -1,24 +1,23 @@
-# Sample Release Evidence
+# # Sample Release Evidence
 
-## Purpose
+# ## Purpose
 
-A minimal but complete example of a normalized, reconciled release evidence file. This serves as:
-- Reference for extractors and reconcilers
-- Test fixture for mapping and validation
-- Template for first pilot release
+# A minimal but complete example of a normalized, reconciled release evidence file. This serves as:
+# - Reference for extractors and reconcilers
+# - Test fixture for mapping and validation
+# - Template for first pilot release
 
-## Pilot Release Context
+# ## Pilot Release Context
 
-- **Product**: CRVS Integration Platform (example)
-- **Version**: 1.2.3
-- **Release Type**: Minor
-- **Release Date**: 2026-04-23
-- **Base Tag**: v1.2.0
-- **Target Tag**: v1.2.3
-- **Items**: 8 total (mix of features, enhancements, bugs)
-- **Confidence**: 7 pass (>= 85), 1 warning (60-84)
+# - **Product**: CRVS Integration Platform (example)
+# - **Version**: 1.2.3
+# - **Release Type**: Minor
+# - **Release Date**: 2026-04-23
+# - **Base Tag**: v1.2.0
+# - **Target Tag**: v1.2.3
+# - **Items**: 8 total (mix of features, enhancements, bugs)
+# - **Confidence**: 7 pass (>= 85), 1 warning (60-84)
 
-```yaml
 version: "1.0.0"
 
 release:
@@ -367,19 +366,18 @@ metadata:
   reconciliation_timestamp: "2026-04-23T09:30:00Z"
   generated_by: "docintel v0.1.0"
   validation_report: null
-```
 
-## Usage
+# ## Usage
 
-1. **Reference**: Copy this structure when building your own extractors/reconcilers.
-2. **Test Fixture**: Use this YAML to test release-notes generation without running extraction.
-3. **Validation**: Run this through schema and rule validators to verify completeness.
-4. **Mapping**: Use this as input to `evidence-to-release-notes-mapping.yaml` → `release-notes-schema.yaml`.
+# 1. **Reference**: Copy this structure when building your own extractors/reconcilers.
+# 2. **Test Fixture**: Use this YAML to test release-notes generation without running extraction.
+# 3. **Validation**: Run this through schema and rule validators to verify completeness.
+# 4. **Mapping**: Use this as input to `evidence-to-release-notes-mapping.yaml` → `release-notes-schema.yaml`.
 
-## Key Observations from Sample
+# ## Key Observations from Sample
 
-1. **Complete Linkage**: Each item has issue, PR, commits, QA tests, documentation.
-2. **Confidence Spread**: REL-001 (98), REL-002 (92), REL-003 (88) — all high, all auto-include.
-3. **Unresolved Item**: REL-004 is flagged because PR lacks linked issue.
-4. **Normalized Output**: Each item includes `normalized_for_release_notes` fields ready for mapping.
-5. **Shipped Consistency**: All included items have matching `release_tag`, `tag_commit_sha`.
+# 1. **Complete Linkage**: Each item has issue, PR, commits, QA tests, documentation.
+# 2. **Confidence Spread**: REL-001 (98), REL-002 (92), REL-003 (88) — all high, all auto-include.
+# 3. **Unresolved Item**: REL-004 is flagged because PR lacks linked issue.
+# 4. **Normalized Output**: Each item includes `normalized_for_release_notes` fields ready for mapping.
+# 5. **Shipped Consistency**: All included items have matching `release_tag`, `tag_commit_sha`.

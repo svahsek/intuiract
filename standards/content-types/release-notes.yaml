@@ -36,6 +36,27 @@ entrypoints:
   mapping: "templates/release-notes/evidence-to-release-notes-mapping.yaml"
   release_evidence_contract: "docs/course-correction/release-evidence-contract-v1.md"
 
+editorial_references:
+  tgdp_release_notes:
+    source: "https://gitlab.com/tgdp/templates"
+    revision: "41645d9cc4b7d80db06d03cd7b862c16ece849b8"
+    raw_url_template: "https://gitlab.com/tgdp/templates/-/raw/{revision}/{path}"
+    availability: "advisory"
+    files:
+      template:
+        path: "release-notes/template_release-notes.md"
+        sha256: "057afc9d3b0fa8f02c0e5847184d793a50e24ea9b73cff582a8578f9e7c207a2"
+      guide:
+        path: "release-notes/guide_release-notes.md"
+        sha256: "ba4d77eab4de8007da2dd417fa04c7640a7c6c0c506c5466a9a531eccff1371e"
+      process:
+        path: "release-notes/process_release-notes.md"
+        sha256: "7f48911421b96e860ca9321bde9f410d038aace1a518fa46fe91e5f7a1b7d3dd"
+      resources:
+        path: "release-notes/resources_release-notes.md"
+        sha256: "043ea4db1232114f55573e8bf2d39d6b1ce920b3b4c3796dd6eb626bf8493d0c"
+    provenance: "Report the source, revision, retrieval and consultation status, and file hashes separately from Intuiract standards provenance."
+
 examples:
   minimal: "templates/release-notes/examples/minimal-release-notes.yaml"
   comprehensive: "templates/release-notes/examples/comprehensive-release-notes.yaml"
@@ -56,6 +77,7 @@ consumer_usage:
     - "The rendering file defines deterministic YAML-to-Markdown behavior."
     - "The quick reference is optimized for agent prompting and lightweight generation."
     - "The consumer_skill is the central orchestration workflow; the registry's consumer_bootstrap can load it at runtime."
+    - "editorial_references are advisory, independently revisioned guidance; they do not replace required Intuiract entrypoints."
     - "classification_rules defines the central baseline for commit-to-category mapping."
     - "The consumer bootstrap passes project configuration to the workflow; existing copied skills can continue using their inline Step 0a configuration."
     - "Copy classification_overrides example to standards/ in the consumer repo and customize."

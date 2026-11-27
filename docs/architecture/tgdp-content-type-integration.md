@@ -40,7 +40,7 @@ principle.
 
 ## What "using TGDP" means in the first stage
 
-For a selected TGDP content type, Intuiract could reference its original,
+For a selected TGDP content type, Intuiract can reference its original,
 unchanged files:
 
 ```text
@@ -64,7 +64,7 @@ and
 [Installation Guide](https://gitlab.com/tgdp/templates/-/tree/41645d9cc4b7d80db06d03cd7b862c16ece849b8/installation-guide)
 contain those four files. Other TGDP types may have a different set.
 
-The agent can read and apply the relevant material **as editorial guidance**,
+The agent reads and applies the relevant material **as editorial guidance**,
 rather than Intuiract copying and rewriting TGDP's knowledge into its own files.
 
 ## How this fits Intuiract's existing architecture
@@ -79,31 +79,19 @@ Release Notes manifest
         ├── Intuiract evidence and validation rules
         ├── Intuiract rendering rules
         ├── Intuiract skill
-        └── TGDP Release Notes editorial reference  ← proposed
+        └── TGDP Release Notes editorial reference
 ```
 
-For illustration only, a future manifest might express something like:
+The [Release Notes manifest](../../standards/content-types/release-notes.yaml)
+now declares the pinned pack, file roles, expected hashes, and advisory
+availability. **The existing manifest remains the discovery point**; no new
+plugin system or universal TGDP gateway is required.
 
-```yaml
-# Illustrative proposal; not an existing manifest contract.
-editorial_references:
-  - source: "https://gitlab.com/tgdp/templates"
-    revision: "41645d9cc4b7d80db06d03cd7b862c16ece849b8"
-    content_type: "release-notes"
-    files:
-      template: "release-notes/template_release-notes.md"
-      guide: "release-notes/guide_release-notes.md"
-      process: "release-notes/process_release-notes.md"
-      resources: "release-notes/resources_release-notes.md"
-```
-
-The exact fields would need design before implementation. The important point
-is that **the existing manifest remains the discovery point**. We do not need a
-new plugin system or a universal TGDP gateway to begin.
-
-A consumer skill would resolve the Intuiract manifest, fetch the selected TGDP
-files at the specified revision into its session workspace, and consider them at
-appropriate editorial stages.
+The [consumer workflow](../../skills/release-notes/consumer-release-notes.skill.md)
+fetches and verifies the files in its session workspace and records availability
+and actual consultation separately from Intuiract provenance. Missing files
+are reported but do not block the workflow. Offline vendored mode skips the
+external download. Required Intuiract standards remain blocking.
 
 ## What each project contributes
 
@@ -137,10 +125,10 @@ The existing
 [Release Notes manifest](../../standards/content-types/release-notes.yaml)
 already resolves evidence, schema, validation, and rendering assets. Its
 [rendering guidance](../../templates/release-notes/release-notes-rendering.yaml)
-already mentions TGDP, but that is not the same as resolving and using a pinned
-TGDP content-type reference in the workflow.
+mentions TGDP; the manifest and consumer workflow now also resolve and use the
+original pinned TGDP content-type reference.
 
-A possible first-stage flow would be:
+The Release Notes pilot follows this flow:
 
 ```text
 Resolve Intuiract Release Notes manifest
@@ -246,11 +234,10 @@ configurable override would need its own agreed rules.
 New TGDP contributions would be adopted through a reviewed version update,
 rather than silently changing the guidance on every run.
 
-This introduces an **external editorial dependency for workflows configured to
-use TGDP**, but not ownership of Intuiract's domain model or a hard dependency
-on TGDP for every content type. We should also define whether a configured
-reference is optional or required, and report when it could not be consulted
-rather than pretending it was used.
+The Release Notes pack is an **advisory external editorial reference**, not a
+hard dependency or an owner of Intuiract's domain model. The workflow reports
+partial or unavailable files and records which files were actually consulted.
+Other content types would need their own availability policy if integrated.
 
 ## Recommendation
 
@@ -261,13 +248,13 @@ rather than pretending it was used.
    type.
 3. Use the original TGDP files as editorial guidance in the Intuiract workflow.
 4. Preserve Intuiract's evidence, validation, and rendering authority.
-5. Evaluate the approach first with the Local Setup material already being
-   matured; Release Notes provides a strong direct-match example for a later
-   pilot.
+5. Pilot the approach with Release Notes; evaluate Local Setup separately
+   without registering it as a content type yet.
 6. Explore deeper cross-file modularity when there is a concrete need, not
    because the first integration requires it.
 
 This gives Intuiract a practical way to benefit from TGDP's community work now,
 without limiting a more ambitious modular architecture later.
 
-This is a proposed design; the integration has not been implemented.
+**Status:** The Release Notes manifest and workflows implement the advisory
+pilot. Local Setup, other content types, and deeper modularity remain proposals.

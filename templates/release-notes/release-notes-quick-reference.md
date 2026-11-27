@@ -84,6 +84,7 @@ enhancedFeatures:
 bugFixes:
   - bugTitle: "..."                    # REQUIRED
     description: "..."                # REQUIRED
+    impact: "..."                     # REQUIRED: user impact
     severity: Critical|High|Medium|Low # REQUIRED
     affectedVersions: [list]           # versions affected
     workaround: "..."                  # if applicable

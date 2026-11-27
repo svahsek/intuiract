@@ -119,11 +119,8 @@ content:
       improvement: "Enhanced error handling with specific error codes and actionable guidance instead of generic failure messages. Error diagnosis time reduced from ~30 minutes to ~2 minutes."
       previousBehavior: "Generic 'Packet rejected' error messages with no debugging information; required partners to contact support to understand failures."
       newBehavior: |
-        Specific error codes (e.g., 'ERR_INVALID_BIRTH_DATE_FORMAT', 'ERR_MOTHER_AGE_INVALID') with:
-        - Description of what went wrong
-        - Reason why it's invalid per CRVS rules
-        - Example of correct format
-        - Link to relevant documentation
+        Specific error codes explain the problem and the relevant CRVS rule,
+        show a correct format, and link to documentation.
       impactOnExistingUsers: "Debugging time reduced by ~60% for registration failures. Existing error handlers remain functional; new detailed errors enhance troubleshooting."
       migrationRequired: false
       documentation:
@@ -134,6 +131,7 @@ content:
   bugFixes:
     - bugTitle: "Concurrent registration requests causing duplicate records"
       description: "When two or more registration requests arrived simultaneously for the same birth record, the system would create duplicate entries instead of applying transaction locking."
+      impact: "Concurrent requests could create duplicate birth records."
       severity: "Critical"
       affectedVersions:
         - "1.8.0"
@@ -147,6 +145,7 @@ content:
 
     - bugTitle: "Session timeout not clearing stored OAuth tokens"
       description: "When a user's Admin Portal session expired, their OAuth client credentials were not cleared from the browser's local storage, creating a minor security risk if another user accessed the same machine."
+      impact: "Stored credentials could be exposed to another user of the same machine."
       severity: "Medium"
       affectedVersions:
         - "1.9.0"
@@ -157,6 +156,7 @@ content:
 
     - bugTitle: "API rate limiting header incorrect for responses over 10KB"
       description: "Responses exceeding 10KB payload were not including the X-RateLimit-Remaining header, causing client rate limit tracking to fail."
+      impact: "Clients could not track their remaining rate limit for large responses."
       severity: "Low"
       affectedVersions:
         - "1.9.0"
@@ -200,7 +200,7 @@ content:
           - "rotation_policy (optional): Cert rotation frequency ('90days', '180days', 'manual')"
         responseFormat: "JSON"
         apiDocumentation:
-          format: "OpenAPI 3.0"
+          format: "OpenAPI"
           url: "https://api-docs.crvs.example.com/oauth/create-client"
 
       - endpoint: "/api/v2/oauth/clients/{client_id}/rotate-secret"
@@ -210,7 +210,7 @@ content:
           - "client_id (required): ID of the client to rotate"
         responseFormat: "JSON"
         apiDocumentation:
-          format: "OpenAPI 3.0"
+          format: "OpenAPI"
           url: "https://api-docs.crvs.example.com/oauth/rotate-secret"
 
       - endpoint: "/api/v2/audit/logs"
@@ -224,7 +224,7 @@ content:
           - "offset (optional): Pagination offset"
         responseFormat: "JSON"
         apiDocumentation:
-          format: "OpenAPI 3.0"
+          format: "OpenAPI"
           url: "https://api-docs.crvs.example.com/audit-logs"
 
     modifiedApis:

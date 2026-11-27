@@ -192,15 +192,15 @@ sections:
       ## Bug Fixes
 
       {if content.bugFixes is not empty}
-        | Severity | Bug | Description | Affected Versions | Related Issues |
-        |----------|-----|-------------|--------------------|-----------------|
+        | Severity | Bug | Description | User Impact | Affected Versions | Related Issues |
+        |----------|-----|-------------|-------------|--------------------|-----------------|
         {renderBugFixes(content.bugFixes)}
       {else}
         No bug fixes in this release.
       {/if}
 
     bugTemplate: |
-      | {formatSeverityBadge(bug.severity)} | {bug.bugTitle} | {bug.description} | {join(bug.affectedVersions, ", ") or "—"} | {formatIssueLinks(bug.relatedIssues) or "—"} |
+      | {formatSeverityBadge(bug.severity)} | {bug.bugTitle} | {bug.description} | {bug.impact} | {join(bug.affectedVersions, ", ") or "—"} | {formatIssueLinks(bug.relatedIssues) or "—"} |
       {if bug.workaround}
 
       > **Workaround for {bug.bugTitle} (earlier versions)**: {bug.workaround}
@@ -226,7 +226,7 @@ sections:
         name: "Bug Fixes Table"
         description: "Render all bug fixes as a single markdown table instead of one heading block per bug"
         reasoning: "Table format lets readers scan every fix (severity, title, versions affected) at a glance without scrolling through repeated H3 blocks — same rationale as ISS-001 for Known Issues."
-        columns: "Severity | Bug | Description | Affected Versions | Related Issues"
+        columns: "Severity | Bug | Description | User Impact | Affected Versions | Related Issues"
         note: "If a description exceeds 1-2 sentences in practice, consider dropping the Description column from the table and rendering it as a sub-bullet below that row instead (same escape hatch as ISS-001)."
 
 # ================================

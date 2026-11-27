@@ -1,19 +1,18 @@
-# Release Evidence Fields Glossary
+# # Release Evidence Fields Glossary
 
-## Purpose
+# ## Purpose
 
-Define all fields used in the release evidence contract with clear semantics, cardinality, and validation rules. This ensures consistency across extractors and reconcilers.
+# Define all fields used in the release evidence contract with clear semantics, cardinality, and validation rules. This ensures consistency across extractors and reconcilers.
 
-## Format
+# ## Format
 
-- **YAML structure**: Fields organized by section (Intent, Change, Evidence, Shipped, Confidence).
-- **Cardinality**: required|optional|conditional
-- **Type**: string|number|boolean|array|object|date-time|uri
-- **Validation**: Pattern, length constraints, enum values.
+# - **YAML structure**: Fields organized by section (Intent, Change, Evidence, Shipped, Confidence).
+# - **Cardinality**: required|optional|conditional
+# - **Type**: string|number|boolean|array|object|date-time|uri
+# - **Validation**: Pattern, length constraints, enum values.
 
-## Global Fields
+# ## Global Fields
 
-```yaml
 version:
   description: "Schema version of this evidence file"
   cardinality: "required"
@@ -65,13 +64,11 @@ release.codename:
   type: "string"
   max_length: 50
   example: "Lightning Strike"
-```
 
-## Item Fields
+# ## Item Fields
 
-### Core Identity
+# ### Core Identity
 
-```yaml
 item.item_id:
   description: "Unique identifier for this release item"
   cardinality: "required"
@@ -87,11 +84,9 @@ item.change_type:
   enum: ["feature", "enhancement", "bug", "security", "deprecation", "technical_improvement"]
   example: "feature"
   precedence_source: "see source-precedence.yaml"
-```
 
-### Intent Layer (GitHub Issues, Projects)
+# ### Intent Layer (GitHub Issues, Projects)
 
-```yaml
 item.intent.github_issue_number:
   description: "GitHub issue number addressing this change"
   cardinality: "required"
@@ -156,11 +151,9 @@ item.intent.user_impact:
   example: "Users can now self-provision OAuth2 clients without manual intervention"
   validation: "No placeholder text; no marketing hype"
   precedence_source: "Issue description (primary) → PR description (fallback)"
-```
 
-### Change Layer (GitHub PRs, Commits)
+# ### Change Layer (GitHub PRs, Commits)
 
-```yaml
 item.change.pr_number:
   description: "GitHub PR number that implements this item"
   cardinality: "required"
@@ -238,11 +231,9 @@ item.change.base_branch:
   cardinality: "required"
   type: "string"
   example: "main"
-```
 
-### Evidence Layer (QA, Tests, Validation)
+# ### Evidence Layer (QA, Tests, Validation)
 
-```yaml
 item.evidence.qa_status:
   description: "Overall QA validation result"
   cardinality: "required"
@@ -302,11 +293,9 @@ item.evidence.documentation_links:
     integration_guide: { type: "uri" }
     migration_guide: { type: "uri" }
   cardinality_rule: "feature_docs and api_docs required for features; others optional"
-```
 
-### Shipped Layer (Release Tags, Deployment)
+# ### Shipped Layer (Release Tags, Deployment)
 
-```yaml
 item.shipped.included_in_release:
   description: "Is this item actually included in the released version?"
   cardinality: "required"
@@ -342,11 +331,9 @@ item.shipped.deployment_timestamp:
   type: "date-time"
   format: "ISO 8601"
   cardinality_rule: "Required if deployed_to_production == true"
-```
 
-### Confidence & Metadata
+# ### Confidence & Metadata
 
-```yaml
 item.confidence.score:
   description: "Overall confidence score (0-100)"
   cardinality: "required"
@@ -381,11 +368,9 @@ item.confidence.warnings:
   cardinality: "optional"
   type: "array of strings"
   example: ["QA tests for regression scope incomplete"]
-```
 
-### Normalization Output
+# ### Normalization Output
 
-```yaml
 item.normalized_for_release_notes:
   description: "Pre-mapped fields for release-notes schema (avoids mapping at render time)"
   cardinality: "required"
@@ -398,11 +383,9 @@ item.normalized_for_release_notes:
     feature_documentation_link: { type: "uri" }
     feature_related_issues: { type: "array of strings (GitHub issue numbers)" }
   note: "Populated during reconciliation phase; used verbatim during rendering."
-```
 
-## Unresolved Item Fields
+# ## Unresolved Item Fields
 
-```yaml
 unresolved.item_id:
   description: "Reference to item that could not be fully resolved"
   cardinality: "required"
@@ -433,11 +416,9 @@ unresolved.resolution_action:
   cardinality: "required"
   type: "string"
   example: "Manual review: Does PR #240 belong in v1.2.3?"
-```
 
-## Metadata Fields
+# ## Metadata Fields
 
-```yaml
 metadata.extraction_timestamp:
   description: "When extraction from GitHub began"
   cardinality: "required"
@@ -460,19 +441,18 @@ metadata.validation_report:
   description: "Link to validation report (if validation run)"
   cardinality: "optional"
   type: "uri"
-```
 
-## Validation Rules
+# ## Validation Rules
 
-1. **Required fields**: All `cardinality: required` fields must be populated.
-2. **Conditional fields**: Must be populated if condition is met.
-3. **Cardinality by release type**:
-   - **Major/Minor**: QA test cases required for all features/enhancements.
-   - **Patch**: QA test cases required only for touched areas.
-   - **Hotfix**: Minimal QA; emergency-only.
-4. **No placeholder text**: No field may contain TBD, TODO, FIXME, [UPDATE THIS], Coming Soon, etc.
-5. **URL validity**: All URIs must be well-formed and accessible.
+# 1. **Required fields**: All `cardinality: required` fields must be populated.
+# 2. **Conditional fields**: Must be populated if condition is met.
+# 3. **Cardinality by release type**:
+#    - **Major/Minor**: QA test cases required for all features/enhancements.
+#    - **Patch**: QA test cases required only for touched areas.
+#    - **Hotfix**: Minimal QA; emergency-only.
+# 4. **No placeholder text**: No field may contain TBD, TODO, FIXME, [UPDATE THIS], Coming Soon, etc.
+# 5. **URL validity**: All URIs must be well-formed and accessible.
 
-## Version History
+# ## Version History
 
-- **v1.0.0** (2026-04-23): Initial field glossary for release-evidence-contract v1.
+# - **v1.0.0** (2026-04-23): Initial field glossary for release-evidence-contract v1.

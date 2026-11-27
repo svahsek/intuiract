@@ -321,6 +321,10 @@ properties:
               maxLength: 300
               description: "Explanation of the issue and solution"
 
+            impact:
+              type: "string"
+              description: "Effect of the bug on users"
+
             severity:
               type: "string"
               enum:
@@ -424,7 +428,7 @@ properties:
               properties:
                 endpoint:
                   type: "string"
-                  pattern: "^/[a-z/]*$"
+                  pattern: "^/(?:[A-Za-z0-9._~!$&'()*+,;=:@/-]|%[0-9A-Fa-f]{2}|\\{[A-Za-z0-9._~-]+\\})*$"
                   description: "API path (e.g., /api/v2/oauth/clients)"
                   example: "/api/v2/oauth/clients"
 
@@ -902,7 +906,7 @@ validation:
 # ========================================
 # EXAMPLE DATA (Agent Reference)
 # ========================================
-examples:
+x-examples:
   minimal:
     description: "Minimal valid release notes (patch release with single bug fix)"
     minimalContent: |
@@ -916,9 +920,12 @@ examples:
         paragraphs:
           - text: "This patch addresses a critical security vulnerability discovered in the search API that could allow unauthorized data access. All users should upgrade immediately."
             sectionLabel: "Purpose"
+          - text: "Administrators should plan an upgrade to protect affected deployments from unauthorized access."
+            sectionLabel: "Audience"
       content:
         bugFixes:
           - bugTitle: "SQL Injection in search API"
+            description: "The search API now uses parameterized queries to prevent SQL injection."
             impact: "Critical security vulnerability"
             severity: "Critical"
             affectedVersions: ["2.0.0", "2.1.0"]

@@ -1,23 +1,5 @@
-# Evidence to Release Notes Mapping
-
-## Purpose
-
-Define how fields from normalized release evidence (`release-evidence.yaml`) map to release-notes schema fields (`release-notes-schema.yaml`).
-
-This file is the bridge between:
-- **Source**: Canonical evidence model (organization-agnostic)
-- **Target**: Release-notes schema (TGDP/Microsoft style)
-
-## Format
-
-- **YAML mapping**: Evidence fields → Schema fields
-- **Transformation rules**: Optional functions (extract, concatenate, etc.)
-- **Cardinality**: 1:1 (most), 1:many (arrays), many:1 (aggregation)
-- **Filtering**: Which evidence items include in which release-notes sections
-
-## Mapping Rules
-
-```yaml
+# Map normalized release evidence to release-notes schema fields.
+# The rules describe sources, transformations, cardinality, and filters.
 version: "1.0.0"
 last_updated: "2026-04-23"
 description: "Map release-evidence items to release-notes schema sections"
@@ -32,7 +14,7 @@ metadata_mapping:
   release_notes.metadata.version:
     source: "release.version"
     transformation: "trim_v_prefix"  # Remove leading 'v' if present
-    example: "v1.2.3" → "1.2.3"
+    example: 'v1.2.3 → 1.2.3'
 
   # Release date
   release_notes.metadata.releaseDate:
@@ -206,6 +188,10 @@ bug_fixes_mapping:
     - source_field: "item.normalized_for_release_notes.bug_description"
       target_field: "content.bugFixes[*].description"
 
+    - source_field: "item.intent.user_impact"
+      target_field: "content.bugFixes[*].impact"
+      cardinality: "1:1"
+
     - source_field: "item.normalized_for_release_notes.bug_severity"
       target_field: "content.bugFixes[*].severity"
       transformation: "map_severity"
@@ -274,7 +260,7 @@ security_updates_mapping:
 
 known_issues_mapping:
 
-  # Filter: Unresolved items with severity == "warning" (errors skip release)
+  # Warnings are candidates for review, not proof of a product known issue.
   filtering:
     source: "unresolved[]"
     severity: "warning"
@@ -284,8 +270,10 @@ known_issues_mapping:
       target_field: "content.knownIssues[*].description"
       transformation: "extract_user_facing_issue"
       rule: |
-        Map internal reconciliation issues to user-facing known issues.
-        Example: "Missing linked issue for PR #240" → "PR #240 not fully validated; may have incomplete documentation"
+        Only map an unresolved warning to a known issue when separate product
+        evidence establishes a real user-facing issue. Missing linkage or
+        incomplete validation alone is not evidence of a product defect.
+        Otherwise retain the warning in the validation report for review.
 
 # ====================================
 # VALIDATION GATE
@@ -319,8 +307,8 @@ transformation_example: |
   Filter items:
     - change_type == "feature" AND confidence >= 85 AND shipped == true
     - change_type == "bug" AND confidence >= 60 AND shipped == true
-    - change_type == "security" AND shipped == true
-    - unresolved items with severity == "warning"
+    - change_type == "security" AND confidence >= 60 AND shipped == true
+    - unresolved warnings only when supported by evidence of a user-facing issue
   ↓
   For each filtered item:
     1. Extract normalized_for_release_notes section
@@ -339,7 +327,7 @@ transformation_example: |
 # IMPLEMENTATION NOTES
 # ====================================
 
-implementation:
+implementation: |
 
   1. Mapping is a YAML file that agents/tools read.
   2. No hardcoding of evidence field names in generation logic.
@@ -356,12 +344,15 @@ implementation:
       mapping = load_yaml(mapping_file)
       
       # 1. Filter evidence items
-      features = [item for item in evidence.items 
-                  if item.change_type == "feature" and item.confidence.score >= 85]
-      bugs = [item for item in evidence.items 
-              if item.change_type == "bug" and item.confidence.score >= 60]
-      security = [item for item in evidence.items 
-                  if item.change_type == "security"]
+      features = [item for item in evidence.items
+                  if item.change_type == "feature" and item.confidence.score >= 85
+                  and item.shipped.included_in_release == true]
+      bugs = [item for item in evidence.items
+              if item.change_type == "bug" and item.confidence.score >= 60
+              and item.shipped.included_in_release == true]
+      security = [item for item in evidence.items
+                  if item.change_type == "security" and item.confidence.score >= 60
+                  and item.shipped.included_in_release == true]
       
       # 2. Map fields
       release_notes = {
@@ -391,30 +382,6 @@ version_history:
   - version: "1.0.0"
     date: "2026-04-23"
     changes: "Initial mapping for release-notes automation pilot"
-```
 
-## Integration with Skill Workflow
-
-This mapping file is used during the **Generation Phase** of the release-notes skill:
-
-```
-Reconciliation Output: release-evidence.yaml
-                    ↓
-              [This Mapping]
-                    ↓
-         Generated release-notes.yaml
-                    ↓
-       Schema Validation (release-notes-schema.yaml)
-                    ↓
-         Policy Rules Validation (release-notes-rule.yaml)
-                    ↓
-       Vale/Doc Detective Quality Checks
-                    ↓
-        Confidence Gate (auto-include if >= 85)
-                    ↓
-         Render to Markdown
-                    ↓
-         Publish Release Notes
-```
-
-See [../../skills/release-notes/SKILL.md](../../skills/release-notes/SKILL.md) for full workflow.
+# The release-notes skill uses this mapping during generation, then validates
+# structured content before rendering. See skills/release-notes/SKILL.md.

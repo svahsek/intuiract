@@ -114,6 +114,12 @@ in the validation report. If the
 remote revision is unavailable, stop; do not skip validation. Use local files only when
 `standards_mode: vendored` was deliberately configured for an offline exception.
 
+The manifest also declares an advisory TGDP Release Notes editorial reference. In remote mode,
+the workflow fetches its separately pinned files into the session workspace and records their
+availability and actual use separately in the validation report. Missing TGDP files do not
+block the run; in offline vendored mode the external download is skipped. TGDP does not replace
+the required Intuiract evidence, schema, validation, or rendering rules.
+
 ---
 
 ## Run Modes

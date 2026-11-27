@@ -146,21 +146,24 @@ scoring_components:
 # Confidence Score Tiers (after totaling components)
 
 auto_publish_threshold: 85
-  description: "Score >= 85: Auto-include in release notes. No operator intervention needed."
-  approval_required: false
-  rendering_blocked: false
-
 include_with_warning_threshold: 60
-  description: "Score 60-84: Include in release notes but flag with confidence indicator."
-  approval_required: false  # Can proceed with warning
-  rendering_blocked: false
-  warning_text: "⚠ Lower confidence (source gaps detected)"
-
 manual_review_threshold: 0
-  description: "Score < 60: Block from auto-publication. Requires manual operator review."
-  approval_required: true
-  rendering_blocked: true
-  action: "Move to unresolved[] array; operator reviews and approves manually"
+
+confidence_tier_details:
+  auto_publish:
+    description: "Score >= 85: Auto-include in release notes. No operator intervention needed."
+    approval_required: false
+    rendering_blocked: false
+  include_with_warning:
+    description: "Score 60-84: Include in release notes but flag with confidence indicator."
+    approval_required: false
+    rendering_blocked: false
+    warning_text: "⚠ Lower confidence (source gaps detected)"
+  manual_review:
+    description: "Score < 60: Block from auto-publication. Requires manual operator review."
+    approval_required: true
+    rendering_blocked: true
+    action: "Move to unresolved[] array; operator reviews and approves manually"
 
 # Confidence Score Calculation Algorithm
 
@@ -300,7 +303,7 @@ examples:
     field_override: -20  # shipped_status == false → capped at 70
     confidence_score: 70
     confidence_tier: "include_with_warning"
-    operator_action: "Include with warning; scheduled deployment needed before release publication"
+    operator_action: "Do not publish as shipped until inclusion in the release tag is verified; record the confidence warning."
 
 # Confidence Monitoring & Reporting
 

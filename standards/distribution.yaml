@@ -10,8 +10,10 @@ remote:
   accepted_revisions: ["branch", "commit", "tag"]
   resolution: >-
     Resolve the requested revision to a commit SHA once at the start of the run.
-    Load the registry, manifests, workflows, upstream dependencies, and all
-    standards from that same SHA. Do not resolve the branch again during the run.
+    Load the registry, manifests, workflows, Intuiract upstream dependencies, and
+    all Intuiract standards from that same SHA. Do not resolve the branch again
+    during the run. External editorial references use their own revisions and
+    availability policies declared in the content-type manifest.
   storage: "agent session workspace only"
   on_failure: "Stop; do not silently use cached, local, or vendored standards."
   report: ["standards_mode", "requested_revision", "resolved_commit_sha", "manifest_url", "entrypoint_hashes"]

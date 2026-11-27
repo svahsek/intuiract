@@ -86,8 +86,10 @@ workflow_profiles:
    vendor root. Follow it with the merged `workflow_inputs` and a run context
    containing the configured repository, requested revision, resolved SHA,
    registry and manifest URLs, and loaded entrypoint hashes. The workflow must
-   reuse this context for every asset and upstream dependency. It must not
-   resolve `main` again or discard supplied inputs in favor of embedded defaults.
+   reuse this context for every Intuiract asset and upstream dependency. External
+   editorial references use the separate revisions and availability policies
+   declared in the manifest. Do not resolve `main` again or discard supplied
+   inputs in favor of embedded defaults.
 4. Record the requested revision, resolved SHA, mode, manifest URL, and
    hashes in the workflow report. If resolution or a required fetch fails,
    stop; never silently use a stale or local copy.

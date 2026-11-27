@@ -1,24 +1,6 @@
-# Source Precedence Rules (Machine-Readable)
-
-## Purpose
-
-Define field-level source precedence for release evidence reconciliation. This is the automation authority — not embedded in skill prose, but machine-readable and deterministic.
-
-## Version
-
-- Version: 1.0.0
-- Last Updated: 2026-04-23
-- Authority: Standards maintainers
-
-## Format
-
-- **YAML structure**: Precedence is defined as ordered lists (primary, fallback_1, fallback_2, ...).
-- **Conflict resolution**: First non-empty source wins.
-- **Special rules**: Documented per field where applicable.
-
-## Field-Level Precedence
-
-```yaml
+# Source Precedence Rules
+# Ordered primary and fallback sources resolve each field; first non-empty wins
+# except for special cases such as shipped status. Record field provenance.
 version: "1.0.0"
 last_updated: "2026-04-23"
 description: "Field-level source precedence for release evidence reconciliation"
@@ -91,10 +73,11 @@ field_precedence:
       - "release_branch_merge_commit"
       - "issue_milestone_membership"
     resolution_rule: |
-      1. Check if PR merge commit is reachable from release tag
-      2. If tag not cut yet, check if PR is merged into release branch
-      3. If neither, check issue milestone (advisory only; lower confidence)
-      4. Inclusion truth: tag always wins
+      1. Check if the relevant change is reachable within the release tag boundary.
+      2. If the tag is not available, branch merge and milestone membership are
+         advisory planning signals only; leave shipped status unresolved.
+      3. Do not mark an item shipped or publish it as shipped without tag verification.
+      4. Inclusion truth: tag always wins.
     special_case: |
       If issue says "Done" but tag says "Not included" → trust tag.
       Tag is the source of truth for shipped status.
@@ -181,46 +164,12 @@ field_precedence:
       - PR title "feat: oauth setup (closes #1234)" → github_issue_number = 1234
       - No link found → flag for manual review
 
-## Conflict Resolution Examples
-
-### Scenario 1: Type Conflict
-```
-Issue says: type:feature
-PR labels: type:enhancement
-Commit prefix: "fix:"
-
-Resolution order:
-1. Issue type wins (primary) → change_type = "feature"
-2. PR label ignored (primary already resolved)
-3. Commit prefix ignored
-```
-
-### Scenario 2: Shipped Conflict
-```
-Issue milestone: v1.2.3 (issue marked "Done")
-PR merged: ✓
-Tag v1.2.3 contains PR: ✗
-
-Resolution:
-→ shipped_included_in_release = false
-→ Tag is source of truth; issue milestone is advisory only
-```
-
-### Scenario 3: QA Conflict
-```
-PR status checks: ✓ All green
-QA test QA-TC-2341: ✗ Failed
-
-Resolution:
-→ qa_status = "fail"
-→ QA test results are more comprehensive; trust QA over PR checks
-```
-
-## Confidence Scoring Integration
-
-Each field gets a confidence indicator based on source quality:
-
-```yaml
+# Conflict examples: issue type beats PR label and commit prefix; a change
+# outside the release tag is not shipped even if its milestone is marked Done;
+# failed QA results take precedence over passing PR checks.
+#
+# These are field-source quality indicators, not item confidence scores;
+# the separately resolved confidence rule governs item scoring and eligibility.
 confidence_by_source:
   github_issue_official_field: 95
   github_issue_label: 90
@@ -230,33 +179,14 @@ confidence_by_source:
   commit_message_prefix: 60
   generated_from_diff: 40
   manual_notes: 50
-```
 
-Fields with low-confidence sources should be flagged for manual review if critical.
-
-## Consumer Repository Extensions
-
-Consumer repos can extend or override these rules via `standards/source-precedence-overrides.yaml`:
-
-```yaml
-# Example override: Consumer uses JIRA instead of GitHub issues
-field_precedence_overrides:
-  change_type:
-    primary: "jira_issue_type"  # Override to JIRA
-    fallback:
-      - "github_pr_labels"
-      - "commit_message_prefix"
-```
-
-Rules: Overrides deep-merge on top of central rules. Consumer overrides always win.
-
-## Implementation Notes
-
-1. **Automation Tool**: Reconciliation engine reads this YAML and applies field-level precedence deterministically.
-2. **No Hardcoding**: Extraction/reconciliation logic should NOT embed precedence rules. All logic reads from this file.
-3. **Testability**: Each rule is testable: given input sources, predict output deterministically.
-4. **Auditability**: Every field in evidence output should have a provenance tag showing which source provided it.
-
-## Version History
-
-- **v1.0.0** (2026-04-23): Initial field-level precedence model aligned to release-notes pilot.
+# Critical fields with low-confidence sources should be flagged for review.
+# Consumer overrides in standards/source-precedence-overrides.yaml deep-merge
+# over central rules; they cannot override release-tag shipped-status authority.
+# Example:
+# field_precedence_overrides:
+#   change_type:
+#     primary: "jira_issue_type"
+#     fallback: ["github_pr_labels", "commit_message_prefix"]
+#
+# v1.0.0 (2026-04-23): Initial field-level precedence model.

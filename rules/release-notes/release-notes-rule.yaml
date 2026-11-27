@@ -36,7 +36,7 @@ rules:
       CON-002:
         name: Issue Reference Pattern
         severity: warning
-        applies_to: [content.bugFixes[*], content.knownIssues[*]]
+        applies_to: ["content.bugFixes[*]", "content.knownIssues[*]"]
         pattern: "(#\\d+|GH-\\d+|issue\\s+#\\d+|[A-Z]+-\\d+)"
         field: relatedIssues
         note: "Accepts GitHub (#123, GH-123) and JIRA (INJICERT-123, INJIVER-123) issue references."
