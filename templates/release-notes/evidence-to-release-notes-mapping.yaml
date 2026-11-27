@@ -54,6 +54,16 @@ metadata_mapping:
     example: ["Integration Partners", "Platform Administrators"]
 
 # ====================================
+# SUPPORT DOCUMENTATION
+# ====================================
+
+support_documentation_mapping:
+  target: "content.supportResources.documentation"
+  source: "manual_input.documentation (consumer inputs.documentation)"
+  fields: [feature_docs, api_docs, test_report, collab_guide]
+  rule: "Copy populated project-supplied links without inventing URLs. Preserve legacy releasePage, upgradeGuide, troubleshootingGuide, and apiReference when supplied. apiReference is an alias for api_docs; if both are supplied and differ, require human resolution before rendering."
+
+# ====================================
 # SUMMARY SECTION
 # ====================================
 

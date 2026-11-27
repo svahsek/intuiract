@@ -8,19 +8,19 @@ rules:
         name: Required Sections
         severity: error
         checks: [release_header, min_one_content_section]
-        note: "release_header requires version + date; min_one_content_section requires at least one of newFeatures, bugFixes, enhancedFeatures"
+        note: "release_header requires version + date; min_one_content_section requires a nonempty newFeatures, enhancedFeatures, bugFixes, securityUpdates, technicalImprovements, or deprecations array, or a nonempty newApis, modifiedApis, or deprecatedApis array in apiChanges."
       STR-002:
         name: Version Format
         severity: error
-        pattern: "^v?\\d+\\.\\d+\\.\\d+(-[a-zA-Z0-9.]+)?$"
+        pattern: "^v?(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$"
         field: metadata.version
         note: "v-prefix is acceptable (e.g., v0.14.0). Pure X.Y.Z also valid."
       STR-003:
         name: Release Date Format
         severity: error
-        pattern: "^\\d{1,2}(st|nd|rd|th)?\\s[A-Z][a-z]+,?\\s\\d{4}$"
+        pattern: "^\\d{4}-\\d{2}-\\d{2}$"
         field: metadata.releaseDate
-        note: "Accepts ordinal suffixes and optional comma: '25th March, 2026' and '4 March 2026' are both valid."
+        note: "Validate a real ISO date in structured YAML; HDR-001 formats it as DD Month YYYY when rendering."
 
   content:
     _meta: {prefix: CON, description: Content completeness and quality}
@@ -78,13 +78,13 @@ rules:
       CON-008:
         name: Documentation Section Required
         severity: error
-        rule: supportResources.documentation must include feature_docs and api_docs links
-        note: "Every release links to Feature Docs, API Docs at minimum."
+        rule: content.supportResources.documentation must include feature_docs and api_docs links
+        note: "Every release links to Feature Docs and API Docs. For existing payloads apiReference may supply api_docs; if both are present and differ, require human resolution."
       CON-009:
         name: Test Report Link for Non-Patch Releases
         severity: warning
         condition: releaseType in [Major, Minor]
-        rule: supportResources.documentation must include a test_report link
+        rule: content.supportResources.documentation must include a test_report link
 
     issue_tracking:
       CON-010:
@@ -137,7 +137,7 @@ rules:
         note: "'Inji Verify v0.17.0' must match productName=Inji Verify and version=0.17.0."
 
   prose:
-    _meta: {prefix: PRO, description: Applied via Vale styles on rendered Markdown}
+    _meta: {prefix: PRO, description: "Editorial checks on rendered Markdown; project Vale rules may assist but are not assumed installed"}
 
     tone:
       PRO-001: {vale_style: ReleaseNotes/NoMarketing.yml}

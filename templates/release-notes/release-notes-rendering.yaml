@@ -532,10 +532,14 @@ sections:
       
       {if content.supportResources.documentation}
       ### 📚 Documentation
-      - [Release Page]({documentation.releasePage})
-      - [Upgrade Guide]({documentation.upgradeGuide})
-      - [Troubleshooting]({documentation.troubleshootingGuide})
-      - [API Reference]({documentation.apiReference})
+      {if documentation.feature_docs} - [Feature Docs]({documentation.feature_docs}) {/if}
+      {if documentation.api_docs} - [API Docs]({documentation.api_docs}) {/if}
+      {if documentation.test_report} - [Test Report]({documentation.test_report}) {/if}
+      {if documentation.collab_guide} - [Collaboration Guide]({documentation.collab_guide}) {/if}
+      {if documentation.releasePage} - [Release Page]({documentation.releasePage}) {/if}
+      {if documentation.upgradeGuide} - [Upgrade Guide]({documentation.upgradeGuide}) {/if}
+      {if documentation.troubleshootingGuide} - [Troubleshooting]({documentation.troubleshootingGuide}) {/if}
+      {if documentation.apiReference and not documentation.api_docs} - [API Reference]({documentation.apiReference}) {/if}
       
       {/if}
       
@@ -548,6 +552,9 @@ sections:
       {/if}
     
     rules:
+      - rule_id: "RENDER-029A"
+        name: "Documentation Link Compatibility"
+        description: "Render only populated links. apiReference is a legacy alias for api_docs; if both differ, require human resolution before rendering."
       - rule_id: "RENDER-029"
         name: "Resource Icons"
         description: "Use relevant emojis (📚 docs, 🤝 support)"

@@ -373,10 +373,12 @@ content:
   # --- SUPPORT & RESOURCES ---
   supportResources:
     documentation:
+      feature_docs: "https://docs.crvs.example.com/features"
+      api_docs: "https://api-docs.crvs.example.com"
+      test_report: "https://docs.crvs.example.com/releases/2.1.0/tests"
       releasePage: "https://docs.crvs.example.com/releases/2.1.0"
       upgradeGuide: "https://docs.crvs.example.com/upgrading/v1-to-v2"
       troubleshootingGuide: "https://docs.crvs.example.com/troubleshooting"
-      apiReference: "https://api-docs.crvs.example.com"
 
     supportChannels:
       shortTermSupport: "Available for 12 months from release (active bug fixes and security patches)"

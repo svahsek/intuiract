@@ -57,6 +57,9 @@ distribution settings and resolved snapshot throughout this workflow; do not res
 again. Wherever this document says `{inputs.field_name}` later on (Steps 3, 6), it means the
 value this step resolved.
 
+If the run stops before local checks are attempted, include both in the validation report as
+`skipped` with the stopping reason; do not imply they ran or that they passed.
+
 ### 0a. Release Configuration (edit this block directly)
 
 Resolution order per field, highest wins:
@@ -104,7 +107,7 @@ evidence_source:
   include_qa_evidence: true
   include_security_scans: true
 
-# ─── DOCUMENTATION LINKS — CON-008 required, CON-009 required for Major/Minor ─
+# ─── DOCUMENTATION LINKS — CON-008 required, CON-009 warning for Major/Minor ─
 documentation:
   feature_docs: ""
   api_docs: ""
@@ -120,6 +123,16 @@ repositories_released: []                  # CON-007: [{repo: "", tag: ""}]
 
 # ─── OPTIONAL ACCELERANT (see Extraction Philosophy — probe-and-skip) ─────
 po_notes_path: ""                          # blank = default docs/releases/po-notes/{version}.md
+
+# ─── LOCAL TOOL CHECKS (optional; paths are relative to the consumer repo root) ─
+local_checks:
+  vale:
+    mode: "auto"                          # auto | advisory | required | disabled
+    config: ""                            # blank = root .vale.ini or _vale.ini
+    blocking_severity: "warning"          # required mode: suggestion | warning | error
+  mdschema:
+    mode: "auto"                          # auto | advisory | required | disabled
+    schema: ""                            # explicit Release Notes schema only
 ```
 
 **Before trusting any value from this block:**
@@ -208,8 +221,9 @@ distribution policy resolved through the registry; never resolve the branch agai
 | `release_evidence_contract` | Load — canonical evidence shape, required by Step 5's gate |
 | `skill` | Not fetched at runtime — `skills/release-notes/SKILL.md` documents the full pipeline this file implements a thinner version of. Every path it names is also an entrypoint above, so there's no path-resolution reason to read it; read it only for the conceptual model behind these steps. |
 | `quick_reference` | Load — use as fill-in template during Step 6 |
+| `local_checks` | Load — project-local tool selection, execution, report, and correction contract for Step 8 |
 
-**All nine entrypoints above are resolved from this one manifest fetch — none of Steps 2-7 should
+**All required entrypoints above are resolved from this one manifest fetch — none of Steps 2-8 should
 ever reference a standards file by bare name.** If a later step names a file that isn't in this
 table, that's a manifest gap, not something to guess a path for — stop and flag it rather than
 inventing a URL.
@@ -502,14 +516,15 @@ content:
   technicalImprovements:
   deprecations:
   knownIssues:
-  compatibleModules: []  # CON-006: must be filled — agent prompts if not in inputs
+  compatibleModules: []  # CON-006: recommended; warn if unknown
   repositories:
     released: []          # CON-007: must be filled — agent extracts from git tags
   supportResources:
     documentation:
       feature_docs: ""    # CON-008: required
       api_docs: ""        # CON-008: required
-      test_report: ""     # CON-009: required for Major/Minor
+      test_report: ""     # CON-009: warning for Major/Minor if missing
+      collab_guide: ""    # optional
 ```
 
 **Agent writing rules:**
@@ -526,7 +541,10 @@ content:
 
 ## Step 7 — Validate Structured Content
 
-Run all deterministic checks from the human_rules file loaded in Step 1, in order:
+Validate the structured YAML against the manifest-resolved schema, including formats, then
+run applicable structured checks from the human_rules file loaded in Step 1, in order.
+The date check uses the YAML ISO date, not the rendered date. Resolve conflicting
+`api_docs` and legacy `apiReference` values with a human before rendering.
 
 The validation report must include the `standards_provenance` and separate
 `editorial_reference_provenance` records from Step 1 before rule results. Update the latter
@@ -546,6 +564,7 @@ Major/Minor · CON-013 no placeholder text
 SEC-001 no internal PII/emails/team names · SEC-002 no comparative marketing language ·
 SEC-003 release name contains productName + version
 
+Record both local checks as `skipped` with the gate failure reason if this gate stops the run.
 **On ERROR:** Stop. Do not render Markdown. Require human fix before proceeding.
 **On WARNING only:** Proceed to rendering; include warnings in the validation report.
 
@@ -556,6 +575,11 @@ SEC-003 release name contains productName + version
 Using the rendering rules loaded in Step 1, convert validated YAML to provisional Markdown in
 the session workspace, applying rules in section order: HDR-*, ROL-*, SUM-*, FEA-*, ENH-*,
 BUG-*, RSEC-*, API-*, IMP-*, ISS-*.
+
+Run and report the applicable local checks using the `local_checks` entrypoint resolved in
+Step 1. Its contract defines configuration, scope verification, required/advisory behavior,
+native reports, bounded correction, and final-artifact checks. Consider findings with Intuiract
+and consulted TGDP guidance; never treat tool findings as TGDP violations without evidence.
 
 Review the provisional Markdown using relevant verified editorial guidance. Record actionable
 editorial findings or suggestions in the validation report, citing the reference file and
@@ -581,7 +605,7 @@ Save to `{inputs.output_dir}` (default: `docs/releases/`).
 | Canonical evidence | `{version}-release-evidence.yaml` | Normalized, reconciled, scored |
 | YAML source | `{version}-release-notes.yaml` | Source of truth for automation |
 | Markdown output | `{version}-release-notes.md` | Publishable release notes |
-| Validation report | `{version}-validation-report.txt` | Separate standards and editorial-reference provenance, editorial findings, warnings, and rule check results |
+| Validation report | `{version}-validation-report.txt` | Separate standards and editorial-reference provenance, tool reports and dispositions, editorial findings, warnings, and rule check results |
 
 If validation produced ERRORs, output only the evidence file, the annotated YAML, and the
 validation report — do not create or overwrite the `.md` file until all ERRORs are resolved.
@@ -602,41 +626,11 @@ validation report — do not create or overwrite the `.md` file until all ERRORs
 
 ### CI/CD (GitHub Actions)
 
-No file-writing step needed — export the per-release fields as env vars, which Step 0a checks
-first (highest precedence, above this file's block):
-
-```yaml
-on:
-  push:
-    tags:
-      - 'v*.*.*'
-
-jobs:
-  release-notes:
-    runs-on: ubuntu-latest
-    env:
-      CI: "true"
-      RELEASE_VERSION: "${{ github.ref_name }}"
-      RELEASE_REF: "${{ github.ref_name }}"
-      # RELEASE_BASE_TAG resolved below since it needs full git history checked out first
-      RELEASE_TYPE: "Minor"
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0          # required for full git history
-
-      - name: Resolve base tag
-        run: echo "RELEASE_BASE_TAG=$(git describe --tags --abbrev=0 HEAD^)" >> "$GITHUB_ENV"
-
-      - name: Generate release notes
-        uses: github/copilot-action@v1
-        with:
-          skill: .github/skills/consumer-release-notes.skill.md
-```
-
-Per-repo fields (`product_name`, `product_name_abbr`, `jira_project_key`, `output_dir`,
-`documentation`, etc.) don't need env vars at all in CI — they're already set in the Step 0a
-block as part of adapting this file for the repo, and don't change per run.
+This repository does not provide a CI agent runner or automatic enforcement. A project
+that supplies and tests one may set `CI=true` and `RELEASE_VERSION`, `RELEASE_BASE_TAG`,
+`RELEASE_REF`, `RELEASE_TYPE`, and `RELEASE_DATE` for Step 0a. It must provision approved
+tools and configs, preserve reports, and explicitly fail the job when workflow gates fail;
+tool exit codes alone are insufficient. Do not treat this skill as a runnable CI action.
 
 ---
 
@@ -655,5 +649,6 @@ block as part of adapting this file for the repo, and don't change per run.
 | Duplicate key detected in the Step 0a Release Configuration block | Stop at Step 0 and report the duplicated key — do not silently take the last value |
 | Evidence validation fails | Stop before generation. Output `release-evidence.yaml` + validation report only. |
 | Required input field unresolvable | Stop with ERROR listing unresolved fields |
-| All commits classify as internal | Warn: "All changes classified as internal. Verify base_tag is correct." Produce minimal release notes with only metadata and summary. |
-| Validation ERRORs present | Stop before rendering. Output YAML + validation report only. |
+| All commits classify as internal | Warn and verify the tag boundary. If no qualifying content remains, STR-001 blocks rendering; request human review. |
+| Structured validation ERRORs present | Stop before rendering. Output YAML + validation report only. |
+| Required local check fails, cannot run or cannot be interpreted | Hold Markdown publication, preserve existing output, and report findings or failure with raw-report references. |

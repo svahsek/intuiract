@@ -144,7 +144,7 @@ Validate before rendering. If validation fails, do NOT render.
    - Structural rules (STR-*): sections present, versions formatted
    - Content rules (CON-*): required fields, issue references valid
    - Security rules (SEC-*): no internal content, no leaks
-   - Prose rules (PRO-*): apply via Vale linter
+   - Prose rules (PRO-*): review applicable prose after rendering
 
 3. **Confidence gate**:
    - Check confidence scores from reconciliation phase
@@ -152,9 +152,10 @@ Validate before rendering. If validation fails, do NOT render.
    - Items 60-84: include but flag
    - Items < 60: block unless manually approved
 
-4. **Style checks**:
-   - Run Vale on rendered markdown (after rendering)
-   - Check for prohibited marketing language, inconsistent tense, etc.
+4. **Local tool selection**:
+   - After the structured gate and provisional rendering, follow the manifest's
+     `local_checks` contract for project-configured Vale and mdschema checks.
+   - Do not assume a particular Vale style is installed or make an advisory tool mandatory.
 
 **Failure Handling**:
 - If validation fails, report failing field(s) and line numbers
@@ -176,7 +177,7 @@ Convert validated YAML to Markdown.
    - Create numbered TOC
 
 3. **Output**:
-   - `release-notes.md` (publication-ready)
+   - Provisional Markdown in the session workspace; publish only after applicable gates pass.
 
 4. **Editorial review**:
    - Review the provisional rendering using the verified guidance actually
@@ -185,6 +186,8 @@ Convert validated YAML to Markdown.
      rerender. Never silently edit Markdown independently of its source.
    - Report unavailable or unconsulted guidance honestly. Its absence and
      subjective editorial suggestions are not blocking validation errors.
+   - Consider local tool findings, fix evidence-supported YAML, and rerun checks
+     on the final artifact according to the manifest's `local_checks` contract.
 
 ## Expected Inputs (Operator Provides)
 

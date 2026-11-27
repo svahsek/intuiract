@@ -32,6 +32,8 @@ recopying a full skill.
 3. A PO-written release notes draft and/or a `.github/release.yml` taxonomy — both are
    conditional accelerants the skill probes for automatically; neither needs to exist for the
    skill to produce full-quality output. See the skill's "Extraction Philosophy" section.
+4. Project-owned Vale config and an explicitly selected Release Notes mdschema profile.
+   The project installs and maintains these tools and configurations.
 
 ---
 
@@ -78,6 +80,42 @@ copy must be updated separately if it is still used; editing Intuiract does not 
 
 ---
 
+## Optional Local Tool Checks
+
+Configure these under the entrypoint's `workflow_inputs`:
+
+```yaml
+workflow_inputs:
+  local_checks:
+    vale:
+      mode: advisory
+      config: ".vale.ini"
+      blocking_severity: warning
+    mdschema:
+      mode: required
+      schema: "docs/release-notes.mdschema.yml"
+```
+
+Paths are relative to the consumer repository root; the example schema is a
+project-owned file, not supplied by Intuiract. Create and test it separately
+against the Intuiract renderer's optional and repeated sections before making
+it required. A generic mdschema configuration is not automatically selected.
+Without `local_checks`, the workflow detects a root Vale config and runs it
+advisory if present; mdschema is not configured. Set either `mode` to
+`disabled`, `advisory`, or `required` to override `auto`. In required Vale
+mode, `blocking_severity` defaults to `warning` and also blocks higher
+severities; required mdschema blocks on any violation. A required unavailable,
+misconfigured, uncovered, or uninterpretable check holds publication.
+
+The agent runs checks on provisional Markdown after structured validation,
+records native outputs and provenance, and resolves safe findings in YAML
+before revalidating and rerendering. Review the final report, including
+advisory findings and any coverage or policy conflicts. Native reports stay
+in the session workspace by default. See the manifest-resolved `local_checks`
+entrypoint for execution details and path-matching limitations.
+
+---
+
 ## What To Edit Per Release
 
 Edit only:
@@ -107,6 +145,7 @@ Those are standards-level assets and should remain centralized.
 6. `templates/release-notes/evidence-to-release-notes-mapping.yaml`
 7. `templates/release-notes/release-notes-rendering.yaml`
 8. `rules/release-notes/release-notes-rule.yaml`
+9. The manifest's `local_checks` entrypoint
 
 Resolve the requested revision once and load every file from the manifest at that commit. Record
 the requested revision, manifest URL, resolved commit SHA, and SHA-256 hash of every entrypoint
@@ -134,13 +173,11 @@ the required Intuiract evidence, schema, validation, or rendering rules.
 
 ### CI Mode
 
-1. Trigger on tag push (`vX.Y.Z`).
-2. Export `RELEASE_VERSION`, `RELEASE_BASE_TAG`, `RELEASE_REF`, `RELEASE_TYPE`, `RELEASE_DATE`
-   as job env vars — these override the skill file's PER-RELEASE block for that run only,
-   without touching the file.
-3. Run the skill.
-4. Upload generated artifacts.
-5. Fail the job on validation errors.
+The CLIs can run in CI, but this repository does not supply or verify an agent
+runner or CI enforcement. A project-provided runner must provision the tools,
+invoke the workflow, preserve reports, and fail the job on its blocking outcomes.
+When `CI=true`, the workflow also accepts `RELEASE_VERSION`, `RELEASE_BASE_TAG`,
+`RELEASE_REF`, `RELEASE_TYPE`, and `RELEASE_DATE` as per-run overrides.
 
 ---
 

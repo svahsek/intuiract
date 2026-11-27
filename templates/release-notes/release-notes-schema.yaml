@@ -43,7 +43,7 @@ properties:
         description: "Release date in YYYY-MM-DD format"
         example: "2026-02-16"
         validation:
-          - rule: "STR-003: Date must be DD Month YYYY format in output"
+          - rule: "STR-003: Date must be a valid YYYY-MM-DD date in YAML"
             severity: "ERROR"
             hint: "Schema stores YYYY-MM-DD; converter renders as '16 February 2026' in markdown"
 
@@ -755,7 +755,20 @@ properties:
         properties:
           documentation:
             type: "object"
+            description: "Consumer link fields are canonical; legacy named guides remain supported. apiReference is a legacy alias for api_docs."
             properties:
+              feature_docs:
+                type: "string"
+                format: "uri"
+              api_docs:
+                type: "string"
+                format: "uri"
+              test_report:
+                type: "string"
+                format: "uri"
+              collab_guide:
+                type: "string"
+                format: "uri"
               releasePage:
                 type: "string"
                 format: "uri"
