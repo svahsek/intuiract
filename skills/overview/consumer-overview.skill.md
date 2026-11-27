@@ -4,9 +4,9 @@ description: >
   Generate and maintain this product's overview page. Fetches standards from the central
   .github registry, bootstrap-ingests the existing overview page and features page the first
   time a product runs this, then patches only the feature-coverage table on every release
-  after that using the release-notes pipeline's own output. Configuration lives inline in this
-  file (Step 0a) — no separate overview-inputs.yaml to find or maintain.
-argument-hint: 'No external input file. Edit the Product Configuration block in Step 0a of this file directly; the run mode (bootstrap vs release-signal) is auto-detected from whether overview.yaml already exists.'
+  after that using the release-notes pipeline's own output. Configuration can be passed by the
+  consumer bootstrap or provided inline in Step 0a.
+argument-hint: 'Provide product configuration through the consumer bootstrap or Step 0a; the run mode is auto-detected.'
 ---
 
 # Overview — Consumer Skill
@@ -39,7 +39,10 @@ check `metadata.lastUpdateSource` in the resulting `overview.yaml`.
 
 ## Step 0 — Resolve Inputs (Inline Configuration)
 
-No external input file. Configuration for this repo/product lives in the block below.
+Configuration can be supplied by the consumer bootstrap as `workflow_inputs` or, for an
+adapted standalone copy, in the block below. Bootstrap inputs override the block by key,
+including explicit `false` and empty lists. If a bootstrap run context is supplied, reuse its
+distribution settings and resolved snapshot; do not resolve the branch again.
 
 ### 0a. Product Configuration (edit this block directly)
 
@@ -54,7 +57,8 @@ overview_yaml_filename: ""                 # blank = "{product_name_slug}-overvi
 
 # ─── STANDARDS DISTRIBUTION (set once) ─────────────────────────────────────
 standards_mode: "remote"                  # remote | vendored; remote is required by default
-standards_revision: ""                    # required: Intuiract commit SHA or immutable release tag
+intuiract_repository: "svahsek/intuiract"
+standards_revision: "main"                # branch, commit SHA, or tag; resolved once per run
 standards_vendor_root: ""                 # required only when standards_mode is vendored
 
 # ─── BOOTSTRAP SOURCES (used only when overview.yaml doesn't exist yet, or force_full_refresh) ─
@@ -112,15 +116,19 @@ Bootstrap mode additionally requires at least one of `existing_overview_page_pat
 
 ## Step 1 — Load Standards from Central Registry
 
-Fetch the manifest first. Resolve all other URLs from it — never hardcode file paths.
+In `remote` mode, reuse the bootstrap's resolved SHA, registry, and manifest when present.
+Otherwise, resolve the configured revision (default `main`) once to a commit SHA using the
+GitHub commits API, fetch the registry, and follow its `distribution_policy` and
+`content_types.overview.manifest` at that SHA. Resolve all other URLs from the manifest.
 
 ```
 Manifest URL:
-https://raw.githubusercontent.com/svahsek/intuiract/{standards_revision}/standards/content-types/overview.yaml
+https://raw.githubusercontent.com/{intuiract_repository}/{resolved_commit_sha}/{manifest_path}
 ```
 
-`standards_revision` is required in `remote` mode and must be a commit SHA or immutable release
-tag. Resolve a tag to its commit SHA before loading entrypoints.
+The requested `standards_revision` can be a branch, commit, or tag. Use the same resolved SHA
+for every remote asset and upstream dependency in this run. Follow the distribution policy
+resolved through the registry; never resolve the branch again mid-run.
 
 | Entrypoint key | What to do with it |
 |---|---|
@@ -136,7 +144,7 @@ tag. Resolve a tag to its commit SHA before loading entrypoints.
 
 **Also resolve, only in release-signal mode**: `standards/content-types/release-notes.yaml`
 (this is the `upstream_dependency` entry in the overview manifest) — resolve its `entrypoints`
-from the same pinned standards revision, don't hardcode `release-notes.yaml`'s file paths here
+from the same resolved standards commit, don't hardcode `release-notes.yaml`'s file paths here
 either.
 
 **Always pull YAML/structured standards files with `curl`/raw content, never `WebFetch`** —
@@ -144,11 +152,11 @@ either.
 
 In `remote` mode, download the manifest and resolved entrypoints only to the agent's ephemeral
 session workspace. Never write standards files into the consumer repository. If Intuiract or the
-pinned revision is unavailable, stop before bootstrap or patching; do not skip validation or use
+resolved revision is unavailable, stop before bootstrap or patching; do not skip validation or use
 a local fallback. `vendored` mode is an explicit offline exception: load only from
 `standards_vendor_root`, record that mode and every file hash, and never silently switch modes.
 
-Every validation report must record `standards_mode`, the manifest URL, resolved commit SHA, and
+Every validation report must record `standards_mode`, requested revision, manifest URL, resolved commit SHA, and
 SHA-256 hashes for each loaded entrypoint before rule results.
 
 ---
@@ -347,8 +355,8 @@ validation report — do not create the `.md` file until all ERRORs are resolved
 ## Trigger Modes
 
 ### Manual (VS Code Copilot chat)
-1. First time: fill in the Step 0a block's bootstrap source paths, invoke this skill.
-2. Every release after: leave the block as-is (mode auto-detects to release-signal); invoke
+1. First time: provide the bootstrap source paths through `workflow_inputs` or Step 0a, then invoke the skill.
+2. Every release after: keep the product inputs (mode auto-detects to release-signal); invoke
    this skill after the release-notes pipeline has produced its evidence for that release.
 3. Review outputs, fix any ERRORs, commit `overview.yaml` and `overview.md`.
 
@@ -381,7 +389,7 @@ independently, guarantees the release-evidence file this skill needs already exi
 
 | Failure | Behaviour |
 |---|---|
-| Remote manifest or pinned revision unreachable | Stop with ERROR; do not bootstrap, patch, or validate against unverified standards |
+| Remote manifest or resolved revision unreachable | Stop with ERROR; do not bootstrap, patch, or validate against unverified standards |
 | Vendored standards root unavailable | Stop with ERROR; select `remote` mode or provide the configured vendor root |
 | Bootstrap mode, no source files resolvable | Stop with ERROR: nothing to ingest |
 | Release-signal mode, no evidence file found | Stop with ERROR: nothing to patch against — do not fall back to bootstrap |

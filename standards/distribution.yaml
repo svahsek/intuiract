@@ -1,0 +1,25 @@
+version: "1.0"
+description: "Development-time distribution of Intuiract standards and workflows."
+
+defaults:
+  standards_mode: "remote"
+  intuiract_repository: "svahsek/intuiract"
+  standards_revision: "main"
+
+remote:
+  accepted_revisions: ["branch", "commit", "tag"]
+  resolution: >-
+    Resolve the requested revision to a commit SHA once at the start of the run.
+    Load the registry, manifests, workflows, upstream dependencies, and all
+    standards from that same SHA. Do not resolve the branch again during the run.
+  storage: "agent session workspace only"
+  on_failure: "Stop; do not silently use cached, local, or vendored standards."
+  report: ["standards_mode", "requested_revision", "resolved_commit_sha", "manifest_url", "entrypoint_hashes"]
+
+vendored:
+  use: "Explicit offline exception only; never selected as a fallback."
+  root: "standards_vendor_root"
+  report: >-
+    Record the mode and SHA-256 hashes of loaded files. Record source revision
+    and commit when known; otherwise include requested_revision and
+    resolved_commit_sha with null values. Use null for remote URLs that do not apply.

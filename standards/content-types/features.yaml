@@ -14,10 +14,12 @@ ownership:
 distribution:
   standards_mode: "remote"
   allowed_modes: ["remote", "vendored"]
-  pinned_revision_required: true
+  pinned_revision_required: false
+  default_revision: "main"
+  remote_resolved_commit_required: true
   ephemeral_downloads_only: true
   validation_report:
-    required: ["standards_mode", "manifest_url", "resolved_commit_sha", "entrypoint_hashes"]
+    required: ["standards_mode", "requested_revision", "manifest_url", "resolved_commit_sha", "entrypoint_hashes"]
 
 entrypoints:
   schema: "templates/features/features-schema.yaml"

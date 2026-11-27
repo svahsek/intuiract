@@ -14,10 +14,12 @@ ownership:
 distribution:
   standards_mode: "remote"
   allowed_modes: ["remote", "vendored"]
-  pinned_revision_required: true
+  pinned_revision_required: false
+  default_revision: "main"
+  remote_resolved_commit_required: true
   ephemeral_downloads_only: true
   validation_report:
-    required: ["standards_mode", "manifest_url", "resolved_commit_sha", "entrypoint_hashes"]
+    required: ["standards_mode", "requested_revision", "manifest_url", "resolved_commit_sha", "entrypoint_hashes"]
 
 entrypoints:
   content_model: "templates/user-guide/user-guide-content-model.yaml"
@@ -37,7 +39,7 @@ examples:
 
 consumer_usage:
   workflow:
-    - "Configure a target Markdown page, review mode, and pinned Intuiract revision."
+    - "Configure a target Markdown page and review mode; follow main unless another revision is selected."
     - "Resolve this manifest and its standards remotely into the agent session workspace."
     - "Audit the page, then suggest or apply approved editorial changes."
     - "Write a report with findings and standards provenance."

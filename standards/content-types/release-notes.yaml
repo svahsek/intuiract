@@ -14,10 +14,12 @@ ownership:
 distribution:
   standards_mode: "remote"
   allowed_modes: ["remote", "vendored"]
-  pinned_revision_required: true
+  pinned_revision_required: false
+  default_revision: "main"
+  remote_resolved_commit_required: true
   ephemeral_downloads_only: true
   validation_report:
-    required: ["standards_mode", "manifest_url", "resolved_commit_sha", "entrypoint_hashes"]
+    required: ["standards_mode", "requested_revision", "manifest_url", "resolved_commit_sha", "entrypoint_hashes"]
 
 entrypoints:
   schema: "templates/release-notes/release-notes-schema.yaml"
@@ -48,14 +50,14 @@ consumer_usage:
     - "Validate the YAML before rendering Markdown output."
     - "Optionally use the skill file as the orchestration contract for an agent."
   remote_reference_strategy:
-    recommendation: "Use a pinned commit SHA or immutable release tag; never use a moving branch."
+    recommendation: "Follow main by default; resolve the requested revision once to a commit for each run."
   notes:
     - "The schema is the source of truth for required fields and validation rules."
     - "The rendering file defines deterministic YAML-to-Markdown behavior."
     - "The quick reference is optimized for agent prompting and lightweight generation."
-    - "The consumer_skill is a full orchestration template for consumer repos — copy and adapt."
+    - "The consumer_skill is the central orchestration workflow; the registry's consumer_bootstrap can load it at runtime."
     - "classification_rules defines the central baseline for commit-to-category mapping."
-    - "consumer_skill has no separate input file: per-repo and per-release configuration is edited directly in its Step 0a Release Configuration block after copying. In CI, per-release values can be overridden via env vars instead of editing the file."
+    - "The consumer bootstrap passes project configuration to the workflow; existing copied skills can continue using their inline Step 0a configuration."
     - "Copy classification_overrides example to standards/ in the consumer repo and customize."
     - "source_precedence, release_evidence_fields, confidence_rule, and mapping are all required by the reconciliation step (Step 4 of consumer_skill) — resolve them from this manifest the same way as schema/rendering/human_rules, do not hardcode their paths."
     - "skill (skills/release-notes/SKILL.md) documents the full 4-layer pipeline this manifest and consumer_skill implement — read it for the conceptual model, not for file paths, since every path it references is also an entrypoint above."

@@ -2,8 +2,8 @@
 name: user-guide-review-and-remediate
 description: >
   Audit, suggest, and safely improve an existing Markdown User Guide against
-  pinned Intuiract standards without requiring release evidence or generated YAML.
-argument-hint: "Configure target_page, mode, and pinned standards_revision in Step 0."
+  Intuiract standards without requiring release evidence or generated YAML.
+argument-hint: "Configure target_page and mode in Step 0; standards follow main by default."
 ---
 
 # User Guide Review and Remediation
@@ -21,7 +21,7 @@ mode: "audit"                             # audit | suggest | apply
 
 standards_mode: "remote"                  # remote | vendored; remote is the default
 intuiract_repository: "svahsek/intuiract"
-standards_revision: ""                    # required: commit SHA or immutable release tag
+standards_revision: "main"                # branch, commit SHA, or tag; resolved once per run
 standards_vendor_root: ""                 # required only when standards_mode is vendored
 
 repository_style_guide: ""                # repository-relative path, if one exists
@@ -34,23 +34,28 @@ GitHub blob/raw URL must identify a file in the current repository and resolve t
 before editing. An external published-page URL supports `audit` and `suggest` only; stop for
 `apply` because no writable source file is verified.
 
-Do not begin until `target_page`, `mode`, and `standards_revision` are resolved.
+Bootstrap `workflow_inputs` override this block by key, including explicit `false` and empty
+lists. When a bootstrap run context is supplied, reuse its distribution settings and resolved
+snapshot; do not resolve the branch again. Do not begin until `target_page` and `mode` are resolved.
 
 ## Step 1 - Load Intuiract User Guide Standards
 
 Do not assume standards files are present in the consumer repository.
 
-In `remote` mode:
+In `remote` mode, reuse the bootstrap's registry, manifest, and resolved SHA when supplied.
+Otherwise resolve `standards_revision` (default `main`) once to a commit SHA using the GitHub
+commits API, then:
 
-1. Fetch `https://raw.githubusercontent.com/{intuiract_repository}/{standards_revision}/standards/content-types.yaml`.
-2. Read `content_types.user-guide.manifest`, then fetch that manifest from the same pinned revision.
+1. Fetch the registry and its distribution policy from the resolved commit:
+   `https://raw.githubusercontent.com/{intuiract_repository}/{resolved_commit_sha}/standards/content-types.yaml`.
+2. Read `content_types.user-guide.manifest`, then fetch that manifest from the same resolved commit.
 3. Resolve and download its `content_model`, `rendering`, `human_rules`, `quick_reference`,
    `overview`, and `writing_guidelines` entrypoints only to the agent's ephemeral session workspace.
-4. Record the registry URL, manifest URL, resolved commit SHA, and SHA-256 hash of every loaded
+4. Record the requested revision, registry URL, manifest URL, resolved commit SHA, and SHA-256 hash of every loaded
    entrypoint in the review report.
 
 Never write Intuiract standards into the consumer repository. If the registry, manifest, or
-pinned revision cannot be loaded, stop with an error; do not review against unverified standards.
+resolved revision cannot be loaded, stop with an error; do not review against unverified standards.
 `vendored` mode is an explicit offline exception: load only from `standards_vendor_root`, record
 the mode and hashes, and never switch modes automatically.
 
@@ -96,6 +101,13 @@ Write `report_path` using the loaded `audit_report_schema`. At minimum:
 ```yaml
 target_page: "docs/example.md"
 mode: "audit"
+standards_provenance:
+  standards_mode: "remote"
+  requested_revision: "main"
+  registry_url: "..."
+  manifest_url: "..."
+  resolved_commit_sha: "..."
+  entrypoint_hashes: {}
 page_classification:
   units:
     - unit_id: "u1"
@@ -103,6 +115,10 @@ page_classification:
       classified_type: "task"
       classification_confidence: "high"
       structural_signals: ["imperative_verbs", "ordered_list"]
+summary:
+  auto_fix: 0
+  review_required: 1
+  blocked_or_uncertain: 0
 findings:
   - id: "UGD-0001"
     rule_id: "TPC-001"
@@ -110,8 +126,11 @@ findings:
     check_type: "heuristic"
     class: "review_required"
     location: {unit_id: "u1", line_range: [10, 18]}
+    finding: "The task does not state its goal."
     evidence: "Numbered steps have no preceding goal statement."
     requires_approval: true
+applied_changes: []
+deferred_findings: ["UGD-0001"]
 unresolved: []
 ```
 
@@ -129,6 +148,6 @@ target_page: "docs/user-guide.md"
 mode: "audit"
 standards_mode: "remote"
 intuiract_repository: "svahsek/intuiract"
-standards_revision: "<pinned commit SHA>"
+standards_revision: "main"
 report_path: "docs/reports/user-guide-remediation-report.yaml"
 -->

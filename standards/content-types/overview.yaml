@@ -16,10 +16,12 @@ ownership:
 distribution:
   standards_mode: "remote"
   allowed_modes: ["remote", "vendored"]
-  pinned_revision_required: true
+  pinned_revision_required: false
+  default_revision: "main"
+  remote_resolved_commit_required: true
   ephemeral_downloads_only: true
   validation_report:
-    required: ["standards_mode", "manifest_url", "resolved_commit_sha", "entrypoint_hashes"]
+    required: ["standards_mode", "requested_revision", "manifest_url", "resolved_commit_sha", "entrypoint_hashes"]
 
 entrypoints:
   schema: "templates/overview/overview-schema.yaml"
@@ -59,13 +61,13 @@ consumer_usage:
     - "Validate the YAML before rendering Markdown output."
     - "Optionally use the skill file as the orchestration contract for an agent."
   remote_reference_strategy:
-    recommendation: "Use a pinned commit SHA or immutable release tag; never use a moving branch."
+    recommendation: "Follow main by default; resolve the requested revision once to a commit for each run."
   notes:
     - "The schema is the source of truth for required fields and validation rules."
     - "The rendering file defines deterministic YAML-to-Markdown behavior."
     - "The quick reference is optimized for agent prompting and lightweight generation."
-    - "The consumer_skill is a full orchestration template for consumer repos — copy and adapt."
-    - "consumer_skill has no separate input file: per-product and per-run configuration is edited directly in its Step 0a Product Configuration block after copying."
+    - "The consumer_skill is the central orchestration workflow; the registry's consumer_bootstrap can load it at runtime."
+    - "The consumer bootstrap passes product configuration to the workflow; existing copied skills can continue using their inline Step 0a configuration."
     - "source_precedence, overview_evidence_fields, confidence_rule, and mapping are all required by the reconciliation and patch steps (Steps 4-5 of consumer_skill) — resolve them from this manifest the same way as schema/rendering, do not hardcode their paths."
     - "skill (skills/overview/SKILL.md) documents the full pipeline this manifest and consumer_skill implement — read it for the conceptual model, not for file paths, since every path it names is also an entrypoint above."
     - "legacy_manual_template and legacy_guideline are the pre-existing hand-written Markdown template/guideline this schema formalized, moved to _old/ once the schema stabilized (same convention as templates/release-notes/_old/). They are historical reference only — not maintained in sync with schema changes, and not part of the automated pipeline. Use quick_reference for an up-to-date human-readable structure instead."

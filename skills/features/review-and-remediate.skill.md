@@ -3,7 +3,7 @@ name: features-review-and-remediate
 description: >
   Audit, propose, and safely improve an existing Features page against the
   centralized Features standards without requiring release evidence or features.yaml.
-argument-hint: "Configure target_page, mode, and pinned standards_revision in Step 0."
+argument-hint: "Configure target_page and mode in Step 0; standards follow main by default."
 ---
 
 # Features Page Review and Remediation
@@ -28,7 +28,7 @@ mode: "audit"                             # audit | suggest | apply
 # ─── INTUIRACT STANDARDS ────────────────────────────────────────────────────
 standards_mode: "remote"                  # remote | vendored; remote is the default
 intuiract_repository: "svahsek/intuiract"
-standards_revision: ""                    # required: commit SHA or immutable release tag
+standards_revision: "main"                # branch, commit SHA, or tag; resolved once per run
 standards_vendor_root: ""                 # required only when standards_mode is vendored
 
 # ─── OPTIONAL REVIEW CONTEXT ───────────────────────────────────────────────
@@ -45,26 +45,31 @@ report_path: "docs/reports/features-remediation-report.yaml"
 - An external published-page URL supports `audit` and `suggest` only. Stop with an error for
   `apply`, because there is no verified writable source file.
 
-Do not begin until `target_page`, `mode`, and `standards_revision` are resolved.
+Bootstrap `workflow_inputs` override this block by key, including explicit `false` and empty
+lists. When a bootstrap run context is supplied, reuse its distribution settings and resolved
+snapshot; do not resolve the branch again. Do not begin until `target_page` and `mode` are
+resolved.
 
 ## Step 1 - Load Intuiract Features Standards
 
 Do not assume `standards/content-types/features.yaml` exists in the consumer repository.
 
-In `remote` mode:
+In `remote` mode, reuse the bootstrap's registry, manifest, and resolved SHA when supplied.
+Otherwise resolve `standards_revision` (default `main`) once to a commit SHA using the GitHub
+commits API, then:
 
-1. Fetch the pinned registry:
-   `https://raw.githubusercontent.com/svahsek/intuiract/68f07ab50dd4fcfee614463a7ade473ff0300a7e/standards/content-types.yaml`.
+1. Fetch the registry and its distribution policy from the resolved commit:
+   `https://raw.githubusercontent.com/{intuiract_repository}/{resolved_commit_sha}/standards/content-types.yaml`.
 2. Read `content_types.features.manifest`.
-3. Fetch that manifest from the same pinned revision.
+3. Fetch that manifest from the same resolved commit.
 4. Resolve and download its `schema`, `rendering`, `human_rules`, `quick_reference`,
    `overview`, and `writing_guidelines` entrypoints only to the agent's ephemeral session
    workspace.
-5. Record the registry URL, manifest URL, resolved commit SHA, and SHA-256 hash of every loaded
+5. Record the requested revision, registry URL, manifest URL, resolved commit SHA, and SHA-256 hash of every loaded
    entrypoint in the review report.
 
 Never write Intuiract standards into the consumer repository. If the registry, manifest, or
-pinned revision cannot be loaded, stop with an error; do not review against unverified
+resolved revision cannot be loaded, stop with an error; do not review against unverified
 standards.
 
 `vendored` mode is an explicit offline exception. Load standards only from
@@ -132,6 +137,7 @@ target_page: "path/to/features.md"
 mode: "audit"
 standards_provenance:
   standards_mode: "remote"
+  requested_revision: "main"
   registry_url: "..."
   manifest_url: "..."
   resolved_commit_sha: "..."
@@ -178,7 +184,7 @@ mode: "audit"
 
 standards_mode: "remote"
 intuiract_repository: "svahsek/intuiract"
-standards_revision: "68f07ab50dd4fcfee614463a7ade473ff0300a7e"
+standards_revision: "main"
 
 repository_style_guide: ""      # set if that repo has one
 report_path: "docs/reports/features-remediation-report.yaml"

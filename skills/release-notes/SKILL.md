@@ -194,7 +194,7 @@ operator_input:
 
 - In a consumer repository, create a local skill that fetches the manifest first.
 - Resolve the schema, mapping, and rendering files from the manifest instead of hardcoding every path independently.
-- Until version tags exist, prefer pinning to a commit SHA if stability matters.
+- Follow `main` by default, resolving it once to a commit per run. A commit or tag may be selected explicitly.
 - **Critical**: Do not embed extraction or precedence logic in the skill. Fetch those from standards files (source-precedence.yaml).
 
 ## Output Expectations

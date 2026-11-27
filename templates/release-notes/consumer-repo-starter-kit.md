@@ -4,7 +4,9 @@
 
 This guide shows the minimum setup required in any product (consumer) repository to use the release-notes standards from this standards repository.
 
-Configuration is inline: the consumer skill embeds per-repo and per-release settings directly in its own Step 0a ("Release Configuration") block. There is no separate input file to create, find, or keep in sync with the skill file.
+Use the small consumer entrypoint for project configuration. It loads the current central
+workflow and standards at run time, so routine central workflow updates do not require
+recopying a full skill.
 
 ---
 
@@ -12,8 +14,8 @@ Configuration is inline: the consumer skill embeds per-repo and per-release sett
 
 ### Required
 
-1. Local consumer skill file, adapted for this repo — a small configuration wrapper for
-   [`consumer-release-notes.skill.md`](../../skills/release-notes/consumer-release-notes.skill.md)
+1. Local copy of the [Intuiract consumer entrypoint](../../skills/intuiract/SKILL.md),
+   configured for this repo
 2. Output folder for generated artifacts
 
 ### Generated Each Release Run
@@ -38,8 +40,8 @@ Configuration is inline: the consumer skill embeds per-repo and per-release sett
 ```text
 consumer-repo/.github/
   skills/
-    release-notes/
-      SKILL.md                              # local configuration wrapper; standards stay remote
+    intuiract/
+      SKILL.md                              # local configuration; workflow and standards stay remote
   release-notes-classification-overrides.yaml # optional product taxonomy
 
 docs/
@@ -52,32 +54,36 @@ docs/
       v1.2.3.md                              # optional accelerant, only if a PO draft exists
 ```
 
-Notice there is no `release-inputs.yaml` anywhere in this layout — configuration lives in the
-skill file itself.
+There is no `release-inputs.yaml` in this layout. Project configuration lives in the
+entrypoint's `workflow_inputs`.
 
 ---
 
 ## Setup Steps
 
-1. Create `consumer-repo/.github/skills/release-notes/SKILL.md` from
-   [`consumer-release-notes.skill.md`](../../skills/release-notes/consumer-release-notes.skill.md).
-2. Open the copy and fill in the **PER-REPO** section of the Step 0a Release Configuration
-   block once (`product_name`, `product_name_abbr`, `jira_project_key`, `output_dir`,
-   `target_audience`, `documentation` links, `compatible_modules`, `repositories_released`).
-   This is a one-time step per repo, not per release.
-3. Set `standards_mode: remote` and a pinned Intuiract commit SHA or immutable release tag.
-   The agent downloads the manifest and entrypoints only into its ephemeral session workspace;
-   it does not copy standards into the consumer repository.
+1. Copy [`skills/intuiract/SKILL.md`](../../skills/intuiract/SKILL.md) once to
+   `consumer-repo/.github/skills/intuiract/SKILL.md`.
+2. Set `content_type: release-notes` and `operation: generate`. Put existing per-repo
+   configuration (`product_name`, `product_name_abbr`, `jira_project_key`, `output_dir`,
+   `target_audience`, `documentation`, `compatible_modules`, and `repositories_released`)
+   under `workflow_inputs`.
+3. Keep `standards_mode: remote` and `standards_revision: main` for the development default.
+   The agent resolves the branch once per run and downloads the registry, workflow, manifest,
+   and entrypoints only into its ephemeral session workspace.
+
+Existing consumers with a copied full skill need a **one-time migration**: retain their Step 0a
+values under the new entrypoint's `workflow_inputs`, then invoke the new entrypoint. Do not
+delete or overwrite the old skill or its configuration during migration. An existing standalone
+copy must be updated separately if it is still used; editing Intuiract does not update that copy.
 
 ---
 
 ## What To Edit Per Release
 
 Edit only:
-1. The **PER-RELEASE** fields in the Step 0a block of your copied skill file
-   (`version`, `base_tag`, `release_ref`, `release_type`, `release_date`) — or, in CI, set the
-   equivalent env vars (`RELEASE_VERSION`, `RELEASE_BASE_TAG`, `RELEASE_REF`, `RELEASE_TYPE`,
-   `RELEASE_DATE`) instead of editing the file.
+1. Supply the **PER-RELEASE** fields (`version`, `base_tag`, `release_ref`, `release_type`,
+   `release_date`) to the entrypoint as needed — or, in CI, set the equivalent env vars
+   (`RELEASE_VERSION`, `RELEASE_BASE_TAG`, `RELEASE_REF`, `RELEASE_TYPE`, `RELEASE_DATE`).
 2. `unresolved` items in `release-evidence.yaml` (only if confidence < 60 or validation fails).
 
 Do not edit per release:
@@ -85,7 +91,7 @@ Do not edit per release:
 2. Confidence scoring model
 3. Rendering rules
 4. Schema definitions
-5. The **PER-REPO** section of Step 0a — that's set once, not per run
+5. The per-repo `workflow_inputs` — those are set once, not per run
 
 Those are standards-level assets and should remain centralized.
 
@@ -102,8 +108,9 @@ Those are standards-level assets and should remain centralized.
 7. `templates/release-notes/release-notes-rendering.yaml`
 8. `rules/release-notes/release-notes-rule.yaml`
 
-Resolve every file from the manifest at the configured pinned revision. Record the manifest URL,
-resolved commit SHA, and SHA-256 hash of every entrypoint in the validation report. If the
+Resolve the requested revision once and load every file from the manifest at that commit. Record
+the requested revision, manifest URL, resolved commit SHA, and SHA-256 hash of every entrypoint
+in the validation report. If the
 remote revision is unavailable, stop; do not skip validation. Use local files only when
 `standards_mode: vendored` was deliberately configured for an offline exception.
 
@@ -113,11 +120,11 @@ remote revision is unavailable, stop; do not skip validation. Use local files on
 
 ### Manual (Agent in VS Code)
 
-1. Edit the PER-RELEASE fields in Step 0a of your copied skill file.
-2. Invoke the skill.
+1. Invoke the Intuiract entrypoint with the PER-RELEASE fields.
+2. Let it resolve and follow the current Release Notes workflow.
 3. Review the validation report.
 4. Publish markdown if no blocking errors.
-5. Commit the generated outputs and the edited skill file together.
+5. Commit the generated outputs and any intentionally changed project configuration.
 
 ### CI Mode
 
@@ -141,9 +148,9 @@ No partial release-notes publication.
 
 ## Quick Adoption Checklist
 
-- [ ] Added `consumer-repo/.github/skills/release-notes/SKILL.md` to consumer repo
-- [ ] Filled the PER-REPO section of its Step 0a block once
-- [ ] Set `standards_mode: remote` and an immutable Intuiract revision
+- [ ] Added `consumer-repo/.github/skills/intuiract/SKILL.md` to consumer repo
+- [ ] Filled per-repo `workflow_inputs` once
+- [ ] Set `standards_mode: remote` and `standards_revision: main`
 - [ ] Confirmed output folder `docs/releases/`
 - [ ] Confirmed validation reports record standards provenance and hashes
 - [ ] Dry-run completed on one past release

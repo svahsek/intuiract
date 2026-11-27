@@ -4,13 +4,13 @@ description: >
   Generate production-ready release notes for this repository. Fetches standards
   from the central .github registry, collects git/GitHub data through a
   confidence-gated extraction funnel, classifies changes, validates against
-  rules, and renders final YAML + Markdown outputs. Configuration lives inline
-  in this file (Step 0a) — no separate release-inputs.yaml to find or maintain.
+  rules, and renders final YAML + Markdown outputs. Configuration can be passed
+  by the consumer bootstrap or provided inline in Step 0a.
   The extraction funnel is self-sufficient on git + GitHub evidence alone; a
   PO-written release notes draft and a `.github/release.yml` taxonomy are
   optional accelerants used automatically when present and skipped silently
   when not — neither is a dependency.
-argument-hint: 'No external input file. Edit the Release Configuration block in Step 0a of this file directly; override per-run values via CI env vars; anything left blank is auto-detected or prompted for.'
+argument-hint: 'Provide release configuration through the consumer bootstrap or Step 0a; CI env vars override per-run values.'
 ---
 
 # Release Notes — Consumer Skill
@@ -22,8 +22,9 @@ argument-hint: 'No external input file. Edit the Release Configuration block in 
 - Manually: run in VS Code Copilot chat to draft release notes before a release.
 - To validate an existing release YAML payload before rendering.
 
-Consumer repositories keep a small local skill only so Copilot can discover the release
-configuration. It must reference a pinned Intuiract revision and must not copy standards assets.
+Consumer repositories can use the registry's small consumer bootstrap to load this workflow
+and pass release configuration, or adapt an existing copy of this skill. Do not copy standards
+assets into the consumer repository.
 
 ## Extraction Philosophy (read this before Step 3)
 
@@ -50,10 +51,11 @@ work; the two extras are bonus speed when the org's process happens to have prod
 
 ## Step 0 — Resolve Inputs (Inline Configuration)
 
-No external input file. Configuration for this repo/release lives in the block below, in this
-file. Wherever this document says `{inputs.field_name}` later on (Steps 3, 6), it means "the
-value this step resolved," regardless of whether it came from an env var, the block, or a
-prompt — the three sources are ranked, not alternated.
+Configuration can be supplied by the consumer bootstrap as `workflow_inputs` or, for an
+adapted standalone copy, in the block below. If a bootstrap run context is supplied, reuse its
+distribution settings and resolved snapshot throughout this workflow; do not resolve the branch
+again. Wherever this document says `{inputs.field_name}` later on (Steps 3, 6), it means the
+value this step resolved.
 
 ### 0a. Release Configuration (edit this block directly)
 
@@ -62,8 +64,9 @@ Resolution order per field, highest wins:
 1. **CI env vars** — checked only when `CI=true`. `RELEASE_VERSION`, `RELEASE_BASE_TAG`,
    `RELEASE_REF`, `RELEASE_TYPE`, `RELEASE_DATE` override the block below for a single
    automated run without editing this file. See the CI/CD trigger mode for the full mapping.
-2. **This block**, for any field with a non-empty value.
-3. **Step 0b** (auto-detect from git, or prompt), for anything still unresolved.
+2. **Bootstrap `workflow_inputs`**, for keys explicitly supplied, including `false` or empty lists.
+3. **This block**, for any field with a non-empty value.
+4. **Step 0b** (auto-detect from git, or prompt), for anything still unresolved.
 
 ```yaml
 # ─── PER-RELEASE (edit before every run) ──────────────────────────────────
@@ -85,7 +88,8 @@ target_audience:
 
 # ─── STANDARDS DISTRIBUTION (set once) ─────────────────────────────────────
 standards_mode: "remote"                  # remote | vendored; remote is required by default
-standards_revision: ""                    # required: Intuiract commit SHA or immutable release tag
+intuiract_repository: "svahsek/intuiract"
+standards_revision: "main"                # branch, commit SHA, or tag; resolved once per run
 standards_vendor_root: ""                 # required only when standards_mode is vendored
 
 # ─── EVIDENCE SOURCE (per-release scope selectors — feeds Step 3a) ────────
@@ -178,15 +182,19 @@ Fix: fill the Release Configuration block in Step 0a, or provide values when pro
 
 ## Step 1 — Load Standards from Central Registry
 
-Fetch the manifest first. Resolve all other URLs from it — never hardcode file paths.
+In `remote` mode, reuse the bootstrap's resolved SHA, registry, and manifest when present.
+Otherwise, resolve the configured revision (default `main`) once to a commit SHA using the
+GitHub commits API, fetch the registry, and follow its `distribution_policy` and
+`content_types.release-notes.manifest` at that SHA. Resolve all other URLs from the manifest.
 
 ```
 Manifest URL:
-https://raw.githubusercontent.com/svahsek/intuiract/{standards_revision}/standards/content-types/release-notes.yaml
+https://raw.githubusercontent.com/{intuiract_repository}/{resolved_commit_sha}/{manifest_path}
 ```
 
-`standards_revision` is required in `remote` mode and must be a commit SHA or immutable release
-tag. Resolve a tag to its commit SHA before loading entrypoints.
+The requested `standards_revision` can be a branch, commit, or tag. Use the same resolved SHA
+for every remote asset and upstream dependency in this run. Follow the distribution policy
+resolved through the registry; never resolve the branch again mid-run.
 
 | Entrypoint key | What to do with it |
 |---|---|
@@ -212,7 +220,7 @@ Reserve `WebFetch` for genuinely prose content where a summary is acceptable.
 
 In `remote` mode, download the manifest and resolved entrypoints only to the agent's ephemeral
 session workspace. Never write standards files into the consumer repository. If Intuiract or the
-pinned revision is unavailable, stop before extraction; do not skip validation or use a local
+resolved revision is unavailable, stop before extraction; do not skip validation or use a local
 fallback. `vendored` mode is an explicit offline exception: load only from
 `standards_vendor_root`, record that mode and every file hash, and never silently switch modes.
 
@@ -221,7 +229,8 @@ Record this provenance in every validation report:
 ```yaml
 standards_provenance:
   standards_mode: remote
-  manifest_url: "https://raw.githubusercontent.com/svahsek/intuiract/{standards_revision}/standards/content-types/release-notes.yaml"
+  requested_revision: "{standards_revision}"
+  manifest_url: "https://raw.githubusercontent.com/{intuiract_repository}/{resolved_commit_sha}/{manifest_path}"
   resolved_commit_sha: "{sha}"
   entrypoint_hashes:
     schema: "sha256:{hash}"
@@ -235,7 +244,7 @@ Load in this order and deep-merge:
 
 ```
 1. Central baseline (the `classification_rules` entrypoint resolved from the manifest):
-   load from the same pinned revision as every other standard.
+   load from the same resolved commit as every other standard.
 
 2. Consumer overrides (local, product-specific):
    .github/release-notes-classification-overrides.yaml
@@ -529,15 +538,14 @@ validation report — do not create the `.md` file until all ERRORs are resolved
 ## Trigger Modes
 
 ### Manual (VS Code Copilot chat)
-1. Edit the Release Configuration block in Step 0a of this file directly with release details
+1. Provide release details through `workflow_inputs` or edit the Release Configuration block
+   in Step 0a of an adapted standalone copy
    (PO notes and `.github/release.yml` are picked up automatically if present — nothing to
    configure for either).
 2. Open Copilot chat and invoke this skill.
 3. Review outputs in `docs/releases/`.
 4. Fix any ERRORs flagged in validation report.
-5. Commit the Markdown/YAML outputs — and, since per-release fields (`version`, `base_tag`,
-   `release_ref`, `release_date`) were edited in this file for the run, commit that edit too, the
-   same way you'd have committed an updated `release-inputs.yaml` before.
+5. Commit the Markdown/YAML outputs and any intentionally changed project configuration.
 
 ### CI/CD (GitHub Actions)
 
@@ -583,7 +591,7 @@ block as part of adapting this file for the repo, and don't change per run.
 
 | Failure | Behaviour |
 |---|---|
-| Remote manifest or pinned revision unreachable | Stop with ERROR; do not extract, generate, or validate against unverified standards |
+| Remote manifest or resolved revision unreachable | Stop with ERROR; do not extract, generate, or validate against unverified standards |
 | Vendored standards root unavailable | Stop with ERROR; select `remote` mode or provide the configured vendor root |
 | `git log` returns zero commits | Stop with ERROR: "No commits found between {base_tag} and {target_ref}. Verify refs exist." |
 | `.github/release.yml` absent, or present but no labeled PRs in range | Log once, no WARNING; fall through to `classification-rules.yaml` baseline (Step 2) — this is expected steady state, not a degraded run |

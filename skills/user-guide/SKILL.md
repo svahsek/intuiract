@@ -30,7 +30,7 @@ require review.
 
 ## Workflow
 
-1. Resolve the User Guide manifest and standards from a pinned revision.
+1. Resolve the User Guide manifest and standards from the run's resolved commit; follow `main` by default.
 2. Segment and classify the target Markdown page using `content_model`.
 3. Emit a report that cites one rule for every finding.
 4. Apply only deterministic, mechanically derived fixes. Require approval for all semantic or

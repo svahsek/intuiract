@@ -14,7 +14,7 @@ properties:
   target_page: {type: string}
   mode: {type: string, enum: [audit, suggest, apply]}
   standards_provenance:
-    required: [standards_mode, registry_url, manifest_url, resolved_commit_sha, entrypoint_hashes]
+    required: [standards_mode, requested_revision, registry_url, manifest_url, resolved_commit_sha, entrypoint_hashes]
   page_classification:
     required: [units]
   findings:
