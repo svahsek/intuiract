@@ -92,15 +92,16 @@ Here are concrete examples from the repository:
 
 | Area | Existing asset | What it already expresses |
 |---|---|---|
-| Content types | [`standards/content-types.yaml`](../../standards/content-types.yaml) | A registry of Release Notes, Overview, Features, and draft User Guide. |
+| Content types | [`standards/content-types.yaml`](../../standards/content-types.yaml) | A registry of Release Notes, Overview, and Features. |
 | Evidence model | [`release-evidence-contract-v1.md`](../course-correction/release-evidence-contract-v1.md) | Release items, sources, evidence, shipped information, confidence, and unresolved items. |
 | Source policy | [`source-precedence.yaml`](../../standards/source-precedence.yaml) | Intended field-level precedence and conflict resolution. |
 | Content structure | [`release-notes-schema.yaml`](../../templates/release-notes/release-notes-schema.yaml) | Required fields, types, and other constraints for the Release Notes payload. |
-| Review findings | [`audit-report-schema.yaml`](../../templates/user-guide/audit-report-schema.yaml) | A draft User Guide report with findings, severity, location, and approval information. |
-| Editorial model | [`user-guide-content-model.yaml`](../../templates/user-guide/user-guide-content-model.yaml) | Topic-purpose classification, including mixed sections. |
 | Workflow | [`consumer-release-notes.skill.md`](../../skills/release-notes/consumer-release-notes.skill.md) | Instructions for extraction, validation, rendering, and outputs. |
 
 So if I previously sounded as though Intuiract had **no** domain model or policy, that would have been inaccurate.
+
+A new User Guide content type is being explored in the ignored incubator. It is
+not yet part of the canonical registry or a supported consumer workflow.
 
 A better statement is:
 
@@ -121,7 +122,10 @@ These terms overlap, which is why the discussion can become confusing.
 | **Policy** | What decisions or actions are required under particular conditions? | Do not render when a blocking structured check fails. |
 | **Workflow** | In what order are actions performed? | Extract → reconcile → generate → validate → render. |
 
-The User Guide content model is therefore **part of** Intuiract’s broader domain understanding. It is not necessarily the complete domain model of Intuiract.
+Each content type has its own purpose within Intuiract’s broader domain
+understanding. The incubating User Guide approach is currently an editorial
+template for a Markdown page, not a formal machine-enforced content model. A
+page may combine different kinds of information around one reader goal.
 
 And a schema is not the whole model. A schema may say that `shipped` is a Boolean, but it does not necessarily explain **what evidence justifies setting it to true**.
 
@@ -229,7 +233,10 @@ The individual tools remain separate. Their results participate in the workflow 
 
 A Release Note and a User Guide are different, but both may have sources, findings, and review decisions. Shared concepts can reduce inconsistent reporting without forcing both content types into the same content structure.
 
-For example, the User Guide’s model allows a page to contain mixed-purpose sections. A common domain model must respect that—it should not impose a single page-wide type just for uniformity.
+For example, one User Guide page may explain a concept, show a task, define
+relevant settings, and help recover from a related problem. Those distinctions
+can guide clear writing without requiring separate files, formal topic types,
+or a prescribed page structure.
 
 ### More repositories and components
 

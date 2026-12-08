@@ -13,10 +13,10 @@ impact and action. Applying the same prose rules everywhere does not capture
 these distinctions.
 
 Intuiract could associate editorial guidance and applicable checks with
-section purposes, rather than only with an entire document. This brings some
-topic-based editorial discipline to Markdown without requiring DITA authoring.
-It is not a replacement for DITA's full reuse, linking, and specialization
-model.
+section purposes, rather than only with an entire document. This can support
+Markdown review without requiring DITA authoring or implying that different
+purposes must become separate pages. It is not a replacement for DITA's full
+reuse, linking, and specialization model.
 
 ## How the components complement each other
 
@@ -153,10 +153,10 @@ for the broader orchestration and reporting proposal.
 
 Release Notes have relatively explicit generated structures, but existing
 guides may not label sections by purpose. A section may mix explanation and
-procedure. Intuiract's [User Guide content model](../../templates/user-guide/user-guide-content-model.yaml)
-already recognizes mixed-purpose clusters and uncertain classification.
-Section-aware review should preserve that flexibility rather than force every
-section into one label.
+procedure. The User Guide experiment in the ignored incubator is a flexible
+Markdown page; it does not require section types, separate
+files, or a guide map. Any future section-aware review should help readers and
+editors improve clarity without forcing mixed material into rigid categories.
 
 Potential future profiles could reuse checks for a section purpose while
 mapping them to the appropriate headings or fields for each content type.

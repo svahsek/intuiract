@@ -24,7 +24,7 @@ standards_mode: "remote"               # remote | vendored
 intuiract_repository: "svahsek/intuiract"
 standards_revision: "main"             # branch, commit SHA, or tag
 standards_vendor_root: ""              # explicit offline mode only
-content_type: ""                       # release-notes | overview | features | user-guide
+content_type: ""                       # release-notes | overview | features
 operation: ""                          # generate | maintain | review
 workflow_profiles: {}                   # optional: content_type -> operation -> inputs
 workflow_inputs: {}                    # project/run inputs for the selected workflow
@@ -77,7 +77,6 @@ workflow_profiles:
    | `overview` | `maintain` | `consumer_skill` |
    | `features` | `maintain` | `consumer_skill` |
    | `features` | `review` | `review_and_remediate_skill` |
-   | `user-guide` | `review` | `review_and_remediate_skill` |
 
    If the request is ambiguous, ask which supported operation is intended.
    If the entrypoint is absent, stop rather than guessing a path.

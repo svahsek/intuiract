@@ -53,12 +53,12 @@ This document bridges the conceptual model in [../course-correction/documentatio
   │ Features Page Generator         │
   │ Overview Generator              │
   │ API Changes Generator           │
-  │ User Guide Delta Generator      │
-  │  (All consume same evidence)    │
+  │  (Each workflow resolves its    │
+  │   declared content inputs)     │
   └─────────────────────────────────┘
          ↓ ↓ ↓ ↓ ↓
    Structured Content
-   (YAML per content type)
+   (YAML per release-driven type)
          ↓ ↓ ↓ ↓ ↓
   ┌─────────────────────────────────┐
   │  VALIDATION LAYER               │
@@ -88,6 +88,12 @@ This document bridges the conceptual model in [../course-correction/documentatio
      Overviews
      API Docs
 ```
+
+User Guides follow a separate authoring path: verified UI and SME sources
+inform a Markdown page. One page can combine explanation, instructions,
+reference details, and troubleshooting when they serve the same reader goal.
+Release evidence may flag a page for review, but it does not authoritatively
+generate or replace User Guide content.
 
 ## Layer Responsibilities
 

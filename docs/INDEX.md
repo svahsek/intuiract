@@ -103,11 +103,17 @@ Major shift to evidence-model-first architecture.
 - git-as-documentation-source.md
 - git-extraction-precedence-and-release-evidence-plan.md
 - evidence-based-release-lifecycle-capture-guide.md
+- [Reusable GitHub extraction with Octokit](architecture/octokit-evidence-extraction.md)
 
 ### Content Types and Multi-Output Generation
 - dx-feature-page.md
 - documentation-intelligence-approach.md
 - content-automation.md
+
+### Software Documentation Portfolio
+- [Software product documentation portfolio](architecture/documentation-portfolio-and-contributor-evidence.md)
+- [QA evidence](architecture/qa-evidence.md)
+- [Cross-repository consumer workflow](architecture/cross-repository-consumer-workflow.md)
 
 ### Learning and Experimentation
 - test-repo-blueprint.md

@@ -254,10 +254,13 @@ operation before adopting it. A link checker may access the network; protect
 private URLs and define timeout, authentication, and transient-failure policy
 before enabling external checks.
 
-For Markdown-first remediation, reuse the reporting approach but preserve the
-existing audit/suggest/apply modes and flexible topic structures. Do not impose
-Release Notes' generated heading order on mixed-purpose User Guides. Grow
-shared capabilities only where those workflows actually need them.
+For Markdown-first content work, reuse the reporting approach only where it
+fits the content model. The User Guide remediation workflow has been retired;
+its incubating replacement is a Markdown page that may
+combine explanation, instructions, reference details, and troubleshooting
+around one reader goal. Do not impose formal topic types, a YAML guide map, or
+Release Notes' generated heading order on the page. Grow shared capabilities
+only where those workflows actually need them.
 
 **Next step:** exercise the pilot in a real consumer run before expanding it to
 other content types, tools, or CI enforcement.

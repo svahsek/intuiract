@@ -2,15 +2,22 @@
 
 ## The core principle
 
-Don't chain from `release-notes.md`. All content types — features page, user guide, API reference — should be **siblings**, all reading from `release-evidence.yaml`. The release notes are just one rendering of the evidence, not the source of truth for others.
+Don't chain release-driven content from `release-notes.md` when it can consume
+the reconciled evidence directly. Features and API changes can be siblings to
+Release Notes; Overview consumes resolved Release Notes output. User Guides
+follow a separate, UI/SME-grounded topic-authoring path.
 
 ```
 release-evidence.yaml  (canonical, normalized)
   ├── → release-notes generator     → release-notes.md      ✅ done
   ├── → features page generator     → features-page.md      ← next
-  ├── → user guide delta generator  → user-guide-delta.md   ← next
-  └── → api changes generator       → api-changelog.md      ← later
+  └── → api changes generator      → api-changelog.md      ← later
 ```
+
+User Guides are not release-evidence siblings in this pipeline. They are
+planned as Markdown topics grounded in verified UI and SME sources, assembled
+into guide collections by a map. Release signals may route an existing topic
+for review but are not enough to generate or rewrite it.
 
 ---
 
@@ -26,8 +33,6 @@ Add a new file — `standards/content-type-routing.yaml` — that maps evidence 
 routing_rules:
   features_page:
     condition: change_type == "feature" AND shipped == true
-  user_guide:
-    condition: (change_type in ["feature", "enhancement"]) AND ui_change == true
   api_reference:
     condition: api_change == true AND shipped == true
 ```
@@ -41,7 +46,9 @@ This keeps routing deterministic and standards-driven, consistent with the sourc
 - `ui_change` — does this change affect a user-visible flow or screen?
 - `api_change` — does this change add/modify/deprecate an API endpoint?
 
-These should be populated during reconciliation — from PR labels, file paths touched (e.g. `src/ui/*`), or manual input. Without these flags, routing to user guide vs. features page is guesswork.
+Populate these during reconciliation from authoritative signals, not guessed
+from paths alone. A `ui_change` signal can nominate existing User Guide pages
+for review, but it does not prove current UI behavior or generate guide content.
 
 ### Step 3: Build the features page as a full content type
 
@@ -56,16 +63,16 @@ These should be populated during reconciliation — from PR labels, file paths t
 
 The features page is the easiest to build first because the evidence signal is clean: `change_type == "feature" AND shipped == true`. No ambiguity.
 
-### Step 4: Build user-guide-delta as a content type
+### Step 4: Incubate the User Guide page approach
 
-This is harder because a user guide isn't generated from scratch — it's a **delta**: go find the existing section about X and update it. The skill needs to:
-
-1. Identify affected user guide sections from evidence (via `ui_change == true` items)
-2. Locate the existing section in the docs repo by topic or feature name
-3. Compose only the changed portion
-4. Output a diff or replacement block, not a full doc rewrite
-
-This needs a "locate existing content" step that the features page doesn't need. Build features page first, then tackle this.
+Develop this independently from the release-evidence pipeline. The proposed
+model targets one Markdown page that can combine explanation,
+instructions, reference details, and troubleshooting around a reader goal.
+Develop the page template and UI-evidence guidance in the ignored incubator;
+do not add a YAML guide map or formal schema for this workflow. Release signals
+may help identify a page for review, but they are not a substitute for verified
+UI or SME evidence. Revisit structured content modeling only if the publishing
+tool or authoring workflow changes.
 
 ### Step 5: Dispatch skill
 
@@ -73,13 +80,17 @@ Once 2+ content type skills exist, add an orchestration skill — `skills/dispat
 
 1. Loads `release-evidence.yaml`
 2. Runs `standards/content-type-routing.yaml` to get the affected types list
-3. Calls each content type's skill in sequence
+3. Calls each applicable release-driven content type's skill in sequence
 4. Reports what was generated and what needs manual review
 
 ---
 
 ## Practical next step
 
-Before writing any new skills: **open a real `release-evidence.yaml` from the pilot run and manually tag each item with `ui_change` and `api_change`**. That exercise will immediately surface whether the current evidence model captures enough signal to route correctly, or whether the reconciliation layer needs additional extraction logic for those fields first.
+Before writing new release-driven skills: **open a real `release-evidence.yaml`
+from the pilot run and manually tag each item with `ui_change` and
+`api_change`**. That exercise will surface whether the evidence model supports
+release-page routing. Treat `ui_change` only as a review signal for User Guide
+topics, not as authorization to generate or rewrite them.
 
 If the signal is there, the rest is replication of the release-notes pattern. If it's not, the gaps will point exactly to what needs adding in `standards/source-precedence.yaml` before building anything else.
