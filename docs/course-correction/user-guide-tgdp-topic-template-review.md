@@ -22,9 +22,11 @@ the How-to folder has a guide and template in the reviewed snapshot.
 | Reference | Encourages factual, concise, consultable information that reflects the product's structure. Use it for labels, options, settings, and constraints; avoid burying facts in procedural prose. |
 | Troubleshooting | Organizes help around recognizable symptoms, supported causes, recovery or workarounds, and a way to confirm success. Do not present uncertain causes as facts; verify remedies and involve support expertise where appropriate. |
 
-These are source-derived editorial observations, not rules to copy wholesale.
-The child patterns in `templates/user-guide/editorial-patterns/` are concise
-original prompts for the active User Guide model.
+These are source-derived editorial observations, not template text to copy
+wholesale. For authoring and review, the agent must consult the source guidance
+for the diagnosed lens; the concise original patterns in
+`templates/user-guide/editorial-patterns/` are a starting map, not a substitute
+for reading the relevant TGDP guide and Markdown template.
 
 ## Terminology and fit
 
@@ -36,14 +38,15 @@ original prompts for the active User Guide model.
 - Troubleshooting is a TGDP template family, not a fifth Diátaxis form. A
   troubleshooting passage may be problem-oriented action guidance, factual
   reference, or a mixture depending on what the reader needs.
-- Tutorials are a Diátaxis form, but this request does not add a separate
-  tutorial child template. If a future User Guide needs a guided learning
-  experience, consult the official [Tutorials](https://diataxis.fr/tutorials/)
-  guidance as another optional lens.
+- Tutorials are a Diátaxis form, not a TGDP template family in the reviewed
+  snapshot. When a User Guide's dominant intent is guided learning, consult the
+  official [Tutorials](https://diataxis.fr/tutorials/) guidance; do not invent
+  a TGDP Tutorial template.
 
-Therefore, keep one Markdown page as the current authoring unit. Use patterns
-at page, section, or paragraph level and combine them when useful. They do not
-create required labels, files, ordering, schema, or guide maps.
+Therefore, keep one Markdown page as the authoring unit. Diagnose the dominant
+reader need and relevant secondary lenses, then use guidance at page, section,
+or paragraph level as appropriate. The diagnosis does not create required
+labels, files, ordering, schema, or guide maps.
 
 ## Source and license notes
 

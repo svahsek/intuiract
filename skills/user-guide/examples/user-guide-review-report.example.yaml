@@ -1,4 +1,4 @@
-report_version: "0.1"
+report_version: "0.2"
 run:
   mode: "apply" # Example of an explicitly requested remediation run; default is audit.
   status: "completed_with_open_findings"
@@ -29,6 +29,11 @@ standards_provenance:
     content_model: "<sha256>"
     human_rules: "<sha256>"
     markdown_guidance: "<sha256>"
+    editorial_patterns:
+      concept_explanation: "<sha256>"
+      how_to_task: "<sha256>"
+      reference: "<sha256>"
+      troubleshooting: "<sha256>"
     local_checks: "<sha256>"
     review_report_example: "<sha256>"
   files:
@@ -38,7 +43,55 @@ standards_provenance:
       sha256: "<sha256>"
     - path: "templates/user-guide/markdown-topic-guidance.md"
       sha256: "<sha256>"
-  editorial_patterns_consulted: []
+editorial_diagnosis:
+  status: "assessed"
+  reader_goal: "Create or change a DSL test scenario and verify the result."
+  primary_lens:
+    name: "how_to_task"
+    rationale: "The dominant reader need is to complete a practical test-rig task."
+  secondary_lenses:
+    - name: "concept_explanation"
+      rationale: "Brief context explains the rig before the task."
+    - name: "reference"
+      rationale: "Syntax details support decisions during authoring."
+    - name: "troubleshooting"
+      rationale: "Recovery guidance addresses failures in the same workflow."
+  hybrid: true
+  confidence: "medium"
+  page_evidence:
+    - location: "page title and opening"
+      signal: "Frames a practical scenario-writing goal."
+    - location: "Write or change a scenario"
+      signal: "Contains ordered actions for completing the goal."
+  guidance_consulted:
+    - lens: "how_to_task"
+      source: "TGDP"
+      entrypoint: "editorial_patterns.how_to_task"
+      guide_url: "https://gitlab.com/tgdp/templates/-/raw/1677459a919208d3bc14e91466d24760e767ecc2/how-to/guide_how-to.md"
+      template_url: "https://gitlab.com/tgdp/templates/-/raw/1677459a919208d3bc14e91466d24760e767ecc2/how-to/template_how-to.md"
+      revision: "1677459a919208d3bc14e91466d24760e767ecc2"
+      retrieved_at: "<ISO-8601 timestamp>"
+      guide_sha256: "<sha256>"
+      template_sha256: "<sha256>"
+    - lens: "concept_explanation"
+      source: "TGDP"
+      entrypoint: "editorial_patterns.concept_explanation"
+      guide_url: "<matching pinned TGDP Concept guide URL>"
+      template_url: "<matching pinned TGDP Concept template URL>"
+      revision: "1677459a919208d3bc14e91466d24760e767ecc2"
+      retrieved_at: "<ISO-8601 timestamp>"
+      guide_sha256: "<sha256>"
+      template_sha256: "<sha256>"
+    - lens: "troubleshooting"
+      source: "TGDP"
+      entrypoint: "editorial_patterns.troubleshooting"
+      guide_url: "<matching pinned TGDP Troubleshooting guide URL>"
+      template_url: "<matching pinned TGDP Troubleshooting template URL>"
+      revision: "1677459a919208d3bc14e91466d24760e767ecc2"
+      retrieved_at: "<ISO-8601 timestamp>"
+      guide_sha256: "<sha256>"
+      template_sha256: "<sha256>"
+  unresolved_context: []
 repository_context:
   files_consulted:
     - path: "AGENTS.md"
@@ -160,12 +213,17 @@ findings:
     class: "review_required"
     severity: "warning"
     blocking: false
+    editorial_lens: "how_to_task"
     location:
       path: "docs/guides/dsl-test-rig.md"
       heading: "Write or change a scenario"
     standard: "UG-013"
     finding: "<clear statement tied to the reader-goal rule>"
+    reader_impact: "<how this affects the reader's ability to complete the task>"
     proposed_change: "<recommended editorial action>"
+    guidance_citation:
+      source: "<consulted TGDP or Diátaxis source>"
+      location: "<section or guidance statement>"
     evidence:
       - path: "docs/guides/dsl-test-rig.md"
         location: "heading and neighboring section"

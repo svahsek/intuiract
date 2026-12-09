@@ -7,9 +7,11 @@ Use this when drafting or reviewing one Markdown page.
 - [ ] What reader goal or related workflow does this page support?
 - [ ] Which product/module, role, and version matter?
 - [ ] Which approved sources or SME walkthroughs verify the behavior?
-- [ ] Which optional editorial lens, if any, would help? See the
-      [TGDP/Diátaxis references](markdown-topic-guidance.md); do not force a
-      category or section sequence.
+- [ ] What primary and secondary editorial lenses best fit the reader's
+      goal? Record the rationale; consult the matching TGDP guide/template or
+      Diátaxis Tutorial guidance through the manifest.
+- [ ] Does this lens analysis guide the page without forcing a label, section
+      sequence, or split?
 
 ## While writing
 

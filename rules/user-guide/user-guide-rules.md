@@ -6,10 +6,24 @@ not machine validation rules and do not require a fixed section sequence.
 **Must** rules protect factual accuracy, safety, and usability. **Should**
 rules are strong recommendations to apply when relevant.
 
-TGDP, Diátaxis, and DITA are editorial references, not additional enforcement
-rules. Their optional patterns must not be used to require one form per page
-or a fixed composition. See [Markdown topic guidance](../../templates/user-guide/markdown-topic-guidance.md)
-for the source links and intended use.
+TGDP and Diátaxis are required sources for the agent's editorial diagnosis
+when their lenses apply; they are not structural requirements for the page.
+The agent must consult and cite relevant source guidance, but must not require
+the author to label the page or follow a fixed composition. DITA remains
+background context. See [Markdown topic guidance](../../templates/user-guide/markdown-topic-guidance.md)
+for source mapping and intended use.
+
+## Required editorial process
+
+**UG-017 — Must:** Before drafting or making editorial findings in an
+authoring, audit, suggestion, or remediation run, identify the reader goal;
+diagnose and justify the best-fit primary and secondary lenses; consult the
+matching manifest-resolved TGDP guide/template, or Diátaxis Tutorial guidance
+when Tutorial is the lens; and record the rationale, evidence, and sources in
+the audit report or authoring completion note.
+
+This requirement governs agent analysis and reporting only. It does not
+require a page label, fixed section, page split, or schema.
 
 ## Must
 

@@ -23,8 +23,9 @@ The model is supported by human-review
 [rules](../../rules/user-guide/user-guide-rules.md),
 [Markdown guidance](markdown-topic-guidance.md), an optional
 [page template](user-guide-page.template.md), and
-[examples](examples/). Concept/Explanation, How-to/Task, Reference, and
-Troubleshooting patterns are editorial prompts, not required page types.
+[examples](examples/). The agent must diagnose and justify relevant editorial
+lenses before authoring or review; patterns are not required page types,
+headings, or section sequences.
 
 ## Consumer workflows
 

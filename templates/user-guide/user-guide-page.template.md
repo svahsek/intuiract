@@ -4,8 +4,10 @@
 > **Applies to:** <product/module and verified version>
 
 <!--
-Authoring references only; remove this note before publication. These optional
-patterns are editorial prompts, not required page types or section order:
+Authoring references only; remove this note before publication. The agent
+must diagnose the reader's primary/secondary editorial lens and consult the
+matching source guidance. These section starters remain optional; the page
+does not need a type label or prescribed section order:
 [Concept/Explanation](editorial-patterns/concept-explanation.md),
 [How-to/Task](editorial-patterns/how-to-task.md),
 [Reference](editorial-patterns/reference.md), and

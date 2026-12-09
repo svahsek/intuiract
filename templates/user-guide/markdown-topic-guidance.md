@@ -58,19 +58,24 @@ Example:
 
 ## Editorial references
 
-Use these as prompts for editorial judgment, not as requirements to classify a
-page or split it into separate documents. A single User Guide page can combine
-the relevant parts of several patterns.
+For every User Guide authoring or review run, the agent must diagnose the
+reader's primary and secondary editorial lenses and consult the matching
+manifest-resolved source guidance before making editorial judgments. These
+sources guide the analysis; they do not require the page itself to declare a
+type, follow a template's section order, or split into separate documents. A
+single User Guide page can combine relevant parts of several patterns.
 
 | Editorial lens | TGDP guide and Markdown template | Diátaxis perspective |
 |---|---|---|
 | Concept / explanation | [Concept guide](https://gitlab.com/tgdp/templates/-/raw/1677459a919208d3bc14e91466d24760e767ecc2/concept/guide_concept.md) · [Concept template](https://gitlab.com/tgdp/templates/-/raw/1677459a919208d3bc14e91466d24760e767ecc2/concept/template_concept.md) | [Explanation](https://diataxis.fr/explanation/) helps readers build understanding and context. |
 | How-to / task | [How-to guide](https://gitlab.com/tgdp/templates/-/raw/1677459a919208d3bc14e91466d24760e767ecc2/how-to/guide_how-to.md) · [How-to template](https://gitlab.com/tgdp/templates/-/raw/1677459a919208d3bc14e91466d24760e767ecc2/how-to/template_how-to.md) | [How-to](https://diataxis.fr/how-to-guides/) supports a user working toward a practical goal. TGDP calls this a How-to; "task" describes its goal, not a separate required type. |
+| Tutorial | No corresponding TGDP Tutorial template in the reviewed source set. | [Tutorials](https://diataxis.fr/tutorials/) guides the learner through a learning outcome with a guided progression; do not treat an ordinary task walkthrough as a Tutorial. |
 | Reference | [Reference guide](https://gitlab.com/tgdp/templates/-/raw/1677459a919208d3bc14e91466d24760e767ecc2/reference/guide_reference.md) · [Reference template](https://gitlab.com/tgdp/templates/-/raw/1677459a919208d3bc14e91466d24760e767ecc2/reference/template_reference.md) | [Reference](https://diataxis.fr/reference/) provides concise, consultable facts about the product. |
 | Troubleshooting | [Troubleshooting guide](https://gitlab.com/tgdp/templates/-/raw/1677459a919208d3bc14e91466d24760e767ecc2/troubleshooting/guide_troubleshooting.md) · [Troubleshooting template](https://gitlab.com/tgdp/templates/-/raw/1677459a919208d3bc14e91466d24760e767ecc2/troubleshooting/template_troubleshooting.md) | Troubleshooting is not a fifth Diátaxis form. Use the user's need to decide whether the material is problem-oriented how-to guidance, reference information, or a mixture. |
 
 Diátaxis explicitly describes itself as a guide rather than a plan to impose
 on documentation. Use its [compass](https://diataxis.fr/compass/) to ask what
 the reader needs; do not create empty categories or force a mixed page into
-one label. The [optional section patterns](editorial-patterns/) summarize
-practical prompts and provide original Markdown snippets for this User Guide.
+one label. Tutorial is a Diátaxis form; this User Guide has no TGDP Tutorial
+template. The [editorial patterns](editorial-patterns/) summarize practical
+prompts and provide original Markdown snippets for this User Guide.

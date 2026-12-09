@@ -74,14 +74,26 @@ Record unresolved questions for review instead of filling gaps by inference.
 Product/module, role, audience, and version are scope or classification
 dimensions. They do not determine a page's structure.
 
-## Editorial lenses
+## Required editorial diagnosis; flexible page structure
 
-TGDP's Concept, How-to, Reference, and Troubleshooting materials—and the
-Diátaxis and DITA frameworks—can help an editor notice different reader needs.
-Use those ideas at the page, section, or paragraph level as appropriate.
-They are not required classifications, page types, or a prescribed order.
-The [optional editorial patterns](editorial-patterns/) provide starting
-prompts without changing the one-page content model.
+For authoring, audit, suggestion, and remediation, the agent must first
+identify the reader goal and diagnose the best-fit primary and secondary
+editorial lenses. Depending on the dominant reader need, these may include
+Concept/Explanation, How-to/Task, Tutorial, Reference, or Troubleshooting.
+Use page evidence to justify the diagnosis; describe mixed-purpose pages as
+hybrid and identify the dominant need.
+
+The agent must consult the matching manifest-resolved TGDP guide and Markdown
+template for Concept, How-to, Reference, and Troubleshooting. Tutorial is a
+Diátaxis form; consult the manifest-resolved Diátaxis Tutorial guidance and do
+not invent a TGDP Tutorial template. The
+[editorial patterns](editorial-patterns/) summarize the lenses and link to
+their source material.
+
+This diagnosis is an agent editorial process, not a required page
+classification. Do not require a page label, fixed section, section order,
+page split, or schema to match the diagnosis. A page may combine forms
+wherever that best supports the reader's goal.
 
 ## Schema decision
 

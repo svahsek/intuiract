@@ -34,7 +34,7 @@ content_contract:
   notes:
     - "The content model is a human-readable contract, not a data schema."
     - "Pages may combine information forms; there is no required section sequence."
-    - "TGDP, Diátaxis, and DITA are optional editorial lenses, not required classifications."
+    - "The agent must consult relevant TGDP/Diátaxis guidance for its editorial diagnosis; no page label or structure is required."
     - "Do not create a YAML guide map or impose a fixed page outline."
 
 entrypoints:
@@ -57,10 +57,42 @@ entrypoints:
   local_checks: "skills/user-guide/local-checks.md"
   review_report_example: "skills/user-guide/examples/user-guide-review-report.example.yaml"
 
+editorial_guidance:
+  diagnosis_required_for: ["author", "review"]
+  primary_lenses:
+    - "concept_explanation"
+    - "how_to_task"
+    - "tutorial"
+    - "reference"
+    - "troubleshooting"
+  secondary_lenses:
+    - "concept_explanation"
+    - "how_to_task"
+    - "tutorial"
+    - "reference"
+    - "troubleshooting"
+  page_label_required: false
+  page_structure_enforced: false
+  source_policy:
+    tgdp_revision: "1677459a919208d3bc14e91466d24760e767ecc2"
+    read_matching_guide_and_markdown_template: true
+    read_process_when_relevant: true
+    tutorial_guidance: "editorial_references.diataxis_tutorial"
+    tutorial_has_tgdp_template: false
+
+editorial_references:
+  diataxis_tutorial:
+    source: "Diátaxis"
+    url: "https://diataxis.fr/tutorials/"
+    role: "Guidance for guided learning; not a TGDP template."
+
 consumer_usage:
   workflow:
     - "The project-facing skills/user-guide/SKILL.md can be copied as the standalone /user-guide entrypoint; it resolves the registry and this manifest itself."
     - "A compatible generic Intuiract consumer bootstrap can also resolve this manifest and dispatch the selected operation."
+    - "For author and review runs, diagnose the reader goal and best-fit primary and secondary editorial lenses before editorial judgement."
+    - "Consult the matching manifest-resolved editorial pattern and its pinned TGDP guide/template; for Tutorial, use the Diátaxis Tutorial reference because TGDP has no Tutorial template."
+    - "Record the diagnosis and consulted guidance in the review report or authoring completion note; do not require a page label or structure."
     - "Select author or review; dispatch to the corresponding workflow entrypoint above."
     - "Use this manifest to resolve every Intuiract asset; do not hardcode asset paths in consumer workflows."
     - "Reuse the resolver's requested revision and resolved commit SHA for all remote assets during the run."
@@ -73,6 +105,7 @@ consumer_usage:
     recommendation: "Follow main by default and resolve the requested revision once to a commit for each run."
   notes:
     - "There is no User Guide page schema or deterministic Markdown renderer; those entrypoints are intentionally absent."
+    - "Editorial subtype diagnosis is a required agent process, not a document schema or classification requirement for authors."
     - "The review workflow assumes SME-supplied facts are approved and records that they were not independently fact-checked."
     - "The local-check contract describes project-installed tools; Intuiract does not install or configure them."
     - "The report example is an operational audit artifact, not a page schema."

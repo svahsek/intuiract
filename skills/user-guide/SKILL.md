@@ -128,15 +128,68 @@ loaded path and hash.
 
 | Operation | Required manifest entrypoints |
 |---|---|
-| `author` | `consumer_skill`, `content_model`, `human_rules`, `markdown_guidance`, `authoring_guide`, `quick_reference`, `page_template`, `example_page` |
-| `review` | `review_and_remediate_skill`, `content_model`, `human_rules`, `markdown_guidance`, `local_checks`, `review_report_example` |
+| `author` | `consumer_skill`, `content_model`, `human_rules`, `markdown_guidance`, `authoring_guide`, `quick_reference`, `page_template`, `example_page`, `editorial_patterns` |
+| `review` | `review_and_remediate_skill`, `content_model`, `human_rules`, `markdown_guidance`, `local_checks`, `review_report_example`, `editorial_patterns` |
 | `reference` | `overview` and only the specific guidance relevant to the question; load `skill` only for workflow-routing questions |
 
-Load `editorial_patterns` only when useful to the request. For author-then-
-review, load both workflow entrypoints and the union of their required
-standards. Do not fetch unused examples or external references just to bulk
-out the session. A review-only request must never fetch the authoring workflow;
-an author-only request must never fetch the review workflow.
+For every authoring or review run, load the local editorial-pattern entrypoints
+to support the required subtype diagnosis. If the Tutorial lens is selected,
+also resolve `editorial_references.diataxis_tutorial` from the manifest. After
+a provisional diagnosis,
+fetch the matching external guidance—not every external source—and use the
+exact source references supplied by those manifest-resolved files. A Tutorial
+diagnosis uses the manifest's Diátaxis Tutorial reference; do not invent or
+claim a TGDP Tutorial template. For author-then-review, load both workflow
+entrypoints and the union of their required standards. Do not fetch unused
+examples or unrelated external references. A review-only request must never
+fetch the authoring workflow; an author-only request must never fetch the
+review workflow.
+
+## Required editorial subtype diagnosis
+
+This is a required analysis step for every authoring, audit, suggestion, and
+remediation run. It governs the AI's editorial reasoning and report, not the
+page's structure: do not add a subtype field to the Markdown page, require a
+label or heading, or split a page merely to fit a lens.
+
+Before drafting or making editorial findings:
+
+1. Establish the intended reader, their starting point, the goal or learning
+   outcome, and what the page promises.
+2. Select the best-supported primary lens and any meaningful secondary
+   lenses. Use evidence from the page or authoring brief—title, opening,
+   reader goal, action sequence, practice, examples, outcomes, and reference
+   or recovery material. A page may be hybrid; name its dominant reader need
+   rather than forcing a single-purpose label.
+3. Consult the corresponding manifest-resolved editorial pattern and its
+   linked source guidance before judging the page. For TGDP lenses, read the
+   relevant guide and Markdown template at the pinned TGDP revision. Read a
+   related process file when it informs the assessment. For Tutorial, consult
+   the manifest-resolved Diátaxis Tutorial guidance; TGDP has no Tutorial
+   template in the reviewed source set.
+4. Confirm or revise the provisional diagnosis using the source guidance, then
+   assess the page against that lens. Do not rely on remembered framework
+   summaries or infer a lens solely from keywords or the presence of numbered
+   steps.
+5. Record the reader goal, primary and secondary lenses, rationale,
+   confidence, evidence, and exact guidance consulted. For each retrieved
+   external source, record its URL, revision or retrieval time, and SHA-256.
+   Tie editorial findings to page locations, reader impact, and an actionable
+   recommendation.
+
+Use the strongest fit among Concept/Explanation, How-to/Task, Tutorial,
+Reference, and Troubleshooting. A practical task is not automatically a
+Tutorial: Tutorial implies a guided learning outcome and learner progression;
+How-to helps a reader complete a practical goal. Reference and Troubleshooting
+may be secondary or primary when lookup or recovery is the dominant need.
+Concept/Explanation, How-to, Reference, and Troubleshooting use the TGDP
+guidance resolved from their editorial-pattern entrypoints. Tutorial is
+Diátaxis guidance, not a TGDP type.
+
+If essential context is too unclear to make a useful diagnosis, ask one
+focused question or record the uncertainty and lower confidence. If the
+required source cannot be retrieved, state that it was unavailable; do not
+claim a source-based assessment.
 
 Read the selected workflow completely and **execute it in this run**. Supply
 the merged workflow inputs and a run context containing the operation,
@@ -156,9 +209,10 @@ differ.
 There is no User Guide page schema, YAML guide map, fixed section sequence, or
 deterministic Markdown renderer. The manifest intentionally has no `schema`
 or `rendering` entrypoint. The content model and human-review rules are the
-contract. TGDP, Diátaxis, and DITA are optional editorial lenses, not required
-classifications or headings. Do not invent a schema or treat an example page
-as one.
+contract. TGDP and Diátaxis guidance must inform the required editorial
+diagnosis when relevant; they do not impose a page label, fixed sections, or a
+required sequence. DITA remains background context, not a required lens. Do
+not invent a schema or treat an example page as one.
 
 ## Workflow boundaries
 

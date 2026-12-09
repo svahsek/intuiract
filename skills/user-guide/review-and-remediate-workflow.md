@@ -12,18 +12,19 @@ second time, use an incubator or an unconfigured local copy, or silently fall
 back to another revision. An explicitly selected vendored mode must use only
 its configured vendor root.
 
-Resolve the content model, human rules, Markdown guidance, optional editorial
-patterns, local-check contract, and report example from the manifest's
+Resolve the content model, human rules, Markdown guidance, editorial patterns
+for diagnosis, local-check contract, and report example from the manifest's
 entrypoints. In remote mode, load each from the already-resolved commit SHA;
 in vendored mode, load only from the explicit vendor root. Record the mode,
 requested revision, resolved SHA, manifest reference, and hashes of the
 entrypoints actually used in the report. Stop if a required asset is
 unavailable or its provenance cannot be established.
 
-This is a Markdown editorial workflow. Do not create a page schema, force a
-section sequence, classify the page as only Concept/How-to/Reference/
-Troubleshooting, or split it solely because it combines those forms. The
-manifest intentionally has no page-schema or renderer entrypoint.
+This is a Markdown editorial workflow. The required diagnosis records the
+dominant and secondary lenses; it does not reduce the page to one exclusive
+type. Do not create a page schema, force a section sequence, or split the page
+solely because it combines forms. The manifest intentionally has no
+page-schema or renderer entrypoint.
 
 Treat content supplied by the SME as factually approved for this workflow.
 Do not independently investigate or rewrite product claims, UI labels,
@@ -77,8 +78,9 @@ prior report's target path and hash, then write this run's results to a new
 1. Resolve `target_page` from the consumer repository root and record its
    SHA-256 before any edit.
 2. Read the manifest-resolved User Guide content model, human rules, Markdown
-   guidance, and any relevant optional editorial patterns. Record each
-   canonical path and hash in the report.
+   guidance, and editorial-pattern entrypoints. Record each canonical path and
+   hash in the report. These provide the source route for the required
+   subtype diagnosis; do not begin editorial assessment yet.
 3. Read repository instructions and only relevant local context, such as
    `AGENTS.md`, the documentation index, linked pages, and product terminology
    references. Do not ingest unrelated documentation wholesale.
@@ -89,7 +91,47 @@ prior report's target path and hash, then write this run's results to a new
 Record that SME-supplied factual content is assumed approved and has not been
 independently fact-checked.
 
-### 2. Run project-local checks
+### 2. Diagnose the subtype before editorial judgement
+
+Make this the first substantive editorial step, before recording editorial
+findings or making changes. Identify the intended reader, their starting
+point, the page's goal or learning outcome, and the result it promises.
+
+Select and justify the best-fit primary lens and any meaningful secondary
+lenses. Use evidence from the whole page—title, opening, reader goal,
+sequence, practice, examples, outcomes, and reference or recovery material.
+Describe a mixed-purpose page as a hybrid and name its dominant reader need.
+Do not classify it from keywords, headings, or numbered steps alone.
+
+The primary/secondary lens may be Concept/Explanation, How-to/Task, Tutorial,
+Reference, or Troubleshooting. In particular:
+
+- A practical goal with verified steps is usually How-to; a Tutorial is
+  designed to teach through guided progression, practice, and a learning
+  outcome. Do not call ordinary task instructions a Tutorial.
+- Concept/Explanation should help the reader understand a product concept or
+  relationship needed for their goal.
+- Reference should serve accurate, concise lookup; Troubleshooting should
+  start from a recognizable symptom and give supported diagnosis or recovery.
+
+After forming a provisional diagnosis, consult the matching manifest-resolved
+editorial pattern and the actual source guidance it links to. For TGDP, read
+the applicable guide and Markdown template at the pinned revision, and a
+process file when relevant. For Tutorial, consult the manifest-resolved
+Diátaxis Tutorial source; TGDP has no Tutorial template in the reviewed
+source set. Local summaries or model memory alone do not count as having
+consulted the source. Record source URLs, revision or retrieval time, and a
+SHA-256 hash for each retrieved external source. If essential context or
+source access is missing, record its status and reason, report the uncertainty,
+and lower confidence; do not claim a source-based diagnosis.
+
+Confirm or revise the provisional diagnosis against the consulted guidance.
+Record the reader goal, primary and secondary lenses, hybrid status,
+rationale, confidence, page evidence, and sources in `editorial_diagnosis`.
+This is agent analysis and report metadata only: do not require a page label,
+heading, section sequence, page split, or schema.
+
+### 3. Run project-local checks
 
 Run applicable checks defined by the manifest-resolved local-check contract
 and target repository configuration. Tools must already be installed locally
@@ -102,19 +144,30 @@ exit status, native output references, and findings. An exit code alone is
 not proof of coverage or a clean result. If a check cannot run or be
 interpreted, report that state honestly.
 
-### 3. Review against Intuiract
+### 4. Review against Intuiract
 
-Assess the page against the human-review rules and reader-goal model.
-Review purpose and audience, organization and reader path, task clarity,
-observable outcomes, useful context, reference placement, troubleshooting,
-Markdown, links, screenshots, accessibility, and terminology as applicable.
-Use TGDP, Diátaxis, or DITA only as optional editorial lenses; do not make
-their categories or templates mandatory.
+Assess the page against the human-review rules and the confirmed subtype
+diagnosis. Apply the relevant criteria from the consulted guidance:
+
+| Lens | Editorial questions |
+|---|---|
+| Concept / Explanation | Does the page establish the concept, purpose, or relationships the reader needs, without irrelevant background? |
+| How-to / Task | Is the practical goal clear; are relevant prerequisites, verified actions, sequence, and observable results sufficient to complete it? |
+| Tutorial | Does the page teach a learning outcome through a coherent progression, meaningful practice, and a way to check understanding or success? |
+| Reference | Are facts accurate, concise, complete for the stated scope, and organized for lookup? |
+| Troubleshooting | Does it start from a recognizable symptom, distinguish verified causes from possibilities, give supported recovery, and explain how to confirm it worked? |
+
+Assess page scope, reader path, evidence, and usability using the diagnosed
+primary lens first, then relevant secondary lenses. Do not make the page carry
+a type label or match a template's structure. Do not recommend splitting or
+restructuring solely to fit a lens; explain the reader impact of each
+recommendation.
 
 Keep deterministic tool results distinct from editorial findings. Cite the
-applicable User Guide rule ID or guidance file and exact target location. Do
-not invent an evidence source or claim that a tool establishes factual
-correctness.
+applicable User Guide rule ID, consulted guidance source, and exact target
+location. Each editorial finding must explain the reader impact and an
+actionable recommendation. Do not invent an evidence source or claim that a
+tool establishes factual correctness.
 
 | Class | Meaning | Eligible for `apply` |
 |---|---|---|
@@ -127,7 +180,7 @@ Do not use editorial judgment to invent prerequisites, outcomes, screenshots,
 warnings, troubleshooting causes, product facts, or destinations. Do not
 split, move, or rename pages in `apply` mode.
 
-### 4. Write the report before remediation
+### 5. Write the report before remediation
 
 Create the report at `report_path` before making any change. Use the
 manifest-resolved report example for its operational structure. The report
@@ -138,6 +191,9 @@ must preserve:
   plus hashes of loaded Intuiract entrypoints;
 - target path and initial/final SHA-256;
 - the assumption that SME facts were not independently checked;
+- the required `editorial_diagnosis`, including the reader goal, primary and
+  secondary lenses, hybrid status, rationale, confidence, page evidence, and
+  exact guidance consulted;
 - tool configurations, check statuses, findings, and raw-output references;
 - the report-YAML parser, version, invocation, and whether it was
   project-configured or an already-installed environment fallback;
@@ -170,7 +226,7 @@ could not be interpreted. Use `incomplete` when the target or standards could
 not be resolved or execution was interrupted. An editorial suggestion alone
 does not become a deterministic validation failure.
 
-### 5. Remediate and verify
+### 6. Remediate and verify
 
 In `audit` and `suggest`, leave the target untouched. In `apply`:
 
@@ -179,7 +235,9 @@ In `audit` and `suggest`, leave the target untouched. In `apply`:
 2. Record each finding as `addressed`, `open`, or `human_review`, with a brief
    disposition and changed location where applicable.
 3. Rerun every applicable check against the edited page and perform a final
-   editorial pass. Record the final page hash and every attempt in the report.
+   editorial pass against the diagnosed lens. Reassess the subtype if the
+   reader goal or page emphasis changed. Record the final diagnosis, page hash,
+   and every attempt in the report.
 4. Allow at most two remediation rounds. Escalate unresolved findings rather
    than weakening a rule or guessing.
 

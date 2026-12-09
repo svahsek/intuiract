@@ -10,12 +10,24 @@ requirements, and the [Markdown topic guidance](markdown-topic-guidance.md) for
 presentation conventions. The [template](user-guide-page.template.md) is a
 starting point, not a required outline.
 
-When useful, consult the optional [Concept/Explanation](editorial-patterns/concept-explanation.md),
-[How-to/Task](editorial-patterns/how-to-task.md),
-[Reference](editorial-patterns/reference.md), or
-[Troubleshooting](editorial-patterns/troubleshooting.md) pattern. Each links
-to TGDP's corresponding Markdown template and guide. These are editorial
-prompts; use or combine only what serves the page's reader goal.
+## Diagnose the intended editorial lens
+
+Before drafting, establish the reader, starting point, goal or learning
+outcome, and promised result. Diagnose the best-fit primary lens and any
+meaningful secondary lenses from the brief. Distinguish a practical How-to
+goal from a Tutorial's guided learning outcome and learner progression.
+
+Resolve the matching editorial pattern through the User Guide manifest, then
+consult its linked TGDP guide and Markdown template. For a Tutorial, consult
+the manifest-resolved Diátaxis Tutorial guidance; TGDP has no Tutorial
+template in this source set. Record the rationale and guidance used in the
+authoring completion note. If the goal is too unclear to diagnose, ask a
+focused question or record the uncertainty instead of guessing.
+
+This diagnosis guides editorial judgement. It does not require the page to
+carry a type label or follow the selected template's sections. Pattern
+section starters remain optional; use, combine, or omit them according to the
+reader's goal.
 
 ## Establish scope and sources
 
@@ -38,9 +50,10 @@ workspace is, show how to create it, define its settings, and include recovery
 advice for common errors.
 
 Use headings and sections that follow the reader's path through the subject.
-Explanation, instructions, reference details, and troubleshooting are
-available as useful writing lenses—not mandatory page types, separate files,
-or a prescribed order. A page does not need to include all of them.
+The diagnosed lens guides what to assess and emphasize; explanation,
+instructions, reference details, and troubleshooting remain mixable
+information components—not separate files or a prescribed order. A page does
+not need to include all of them.
 For example, the standalone TGDP How-to template generally focuses on one
 goal, but a broader User Guide page may keep directly relevant context,
 reference details, and recovery advice alongside that workflow.
