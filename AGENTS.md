@@ -43,7 +43,10 @@ For a new content type or a major extension, update the full set of related asse
 
 1. Registry entry in [standards/content-types.yaml](standards/content-types.yaml)
 2. Content-type manifest in [standards/content-types/](standards/content-types/)
-3. Schema and rendering assets in [templates/](templates/)
+3. Schema and rendering assets in [templates/](templates/) when the content
+   type requires structured data or generated output. For direct-Markdown
+   content types that intentionally have no page schema or renderer, record
+   that omission and its rationale in the manifest.
 4. Validation rules in [rules/](rules/)
 5. Agent workflow in [skills/](skills/)
 

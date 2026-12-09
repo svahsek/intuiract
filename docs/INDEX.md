@@ -109,6 +109,7 @@ Major shift to evidence-model-first architecture.
 - dx-feature-page.md
 - documentation-intelligence-approach.md
 - content-automation.md
+- [User Guide content type](architecture/user-guide-content-type.md)
 
 ### Software Documentation Portfolio
 - [Software product documentation portfolio](architecture/documentation-portfolio-and-contributor-evidence.md)

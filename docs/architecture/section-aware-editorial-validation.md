@@ -153,10 +153,10 @@ for the broader orchestration and reporting proposal.
 
 Release Notes have relatively explicit generated structures, but existing
 guides may not label sections by purpose. A section may mix explanation and
-procedure. The User Guide experiment in the ignored incubator is a flexible
-Markdown page; it does not require section types, separate
-files, or a guide map. Any future section-aware review should help readers and
-editors improve clarity without forcing mixed material into rigid categories.
+procedure. The registered User Guide is a flexible Markdown page; it does not
+require section types, separate files, or a guide map. Any future
+section-aware review should help readers and editors improve clarity without
+forcing mixed material into rigid categories.
 
 Potential future profiles could reuse checks for a section purpose while
 mapping them to the appropriate headings or fields for each content type.

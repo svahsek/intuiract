@@ -92,7 +92,7 @@ Here are concrete examples from the repository:
 
 | Area | Existing asset | What it already expresses |
 |---|---|---|
-| Content types | [`standards/content-types.yaml`](../../standards/content-types.yaml) | A registry of Release Notes, Overview, and Features. |
+| Content types | [`standards/content-types.yaml`](../../standards/content-types.yaml) | A registry of Release Notes, Overview, Features, and User Guide. |
 | Evidence model | [`release-evidence-contract-v1.md`](../course-correction/release-evidence-contract-v1.md) | Release items, sources, evidence, shipped information, confidence, and unresolved items. |
 | Source policy | [`source-precedence.yaml`](../../standards/source-precedence.yaml) | Intended field-level precedence and conflict resolution. |
 | Content structure | [`release-notes-schema.yaml`](../../templates/release-notes/release-notes-schema.yaml) | Required fields, types, and other constraints for the Release Notes payload. |
@@ -100,8 +100,9 @@ Here are concrete examples from the repository:
 
 So if I previously sounded as though Intuiract had **no** domain model or policy, that would have been inaccurate.
 
-A new User Guide content type is being explored in the ignored incubator. It is
-not yet part of the canonical registry or a supported consumer workflow.
+The User Guide is now an active content type in the canonical registry. Its
+human-readable content model describes a flexible Markdown page; it does not
+define a page schema or machine-enforced section structure.
 
 A better statement is:
 
@@ -123,9 +124,9 @@ These terms overlap, which is why the discussion can become confusing.
 | **Workflow** | In what order are actions performed? | Extract → reconcile → generate → validate → render. |
 
 Each content type has its own purpose within Intuiract’s broader domain
-understanding. The incubating User Guide approach is currently an editorial
-template for a Markdown page, not a formal machine-enforced content model. A
-page may combine different kinds of information around one reader goal.
+understanding. The User Guide content model is an editorial contract for a
+Markdown page, not a formal machine-enforced content model. A page may combine
+different kinds of information around one reader goal.
 
 And a schema is not the whole model. A schema may say that `shipped` is a Boolean, but it does not necessarily explain **what evidence justifies setting it to true**.
 

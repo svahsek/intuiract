@@ -24,8 +24,8 @@ standards_mode: "remote"               # remote | vendored
 intuiract_repository: "svahsek/intuiract"
 standards_revision: "main"             # branch, commit SHA, or tag
 standards_vendor_root: ""              # explicit offline mode only
-content_type: ""                       # release-notes | overview | features
-operation: ""                          # generate | maintain | review
+content_type: ""                       # release-notes | overview | features | user-guide
+operation: ""                          # generate | maintain | review | author
 workflow_profiles: {}                   # optional: content_type -> operation -> inputs
 workflow_inputs: {}                    # project/run inputs for the selected workflow
 ```
@@ -49,6 +49,15 @@ workflow_profiles:
   features:
     review:
       target_page: "docs/features.md"
+      mode: "audit"
+  user-guide:
+    author:
+      application: "Example app"
+      reader_goal: "Create a workspace"
+      product_version: "v1.0"
+      target_page: "docs/guides/create-workspace.md"
+    review:
+      target_page: "docs/guides/create-workspace.md"
       mode: "audit"
 ```
 
@@ -77,6 +86,8 @@ workflow_profiles:
    | `overview` | `maintain` | `consumer_skill` |
    | `features` | `maintain` | `consumer_skill` |
    | `features` | `review` | `review_and_remediate_skill` |
+   | `user-guide` | `author` | `consumer_skill` |
+   | `user-guide` | `review` | `review_and_remediate_skill` |
 
    If the request is ambiguous, ask which supported operation is intended.
    If the entrypoint is absent, stop rather than guessing a path.

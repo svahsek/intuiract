@@ -37,6 +37,35 @@ content_types:
     temporary_remote_usage:
       recommendation: "Follow the registry's distribution policy."
 
+  user-guide:
+    name: "User Guide"
+    status: "active"
+    visibility: "public"
+    description: >-
+      UI-grounded Markdown pages organized around reader goals. A page may
+      combine explanation, task guidance, reference information, and
+      troubleshooting without a required section sequence or page schema.
+    manifest: "standards/content-types/user-guide.yaml"
+    templates_root: "templates/user-guide"
+    skill: "skills/user-guide/SKILL.md"
+    consumer_skill: "skills/user-guide/consumer-user-guide.skill.md"
+    review_and_remediate_skill: "skills/user-guide/review-and-remediate-user-guide.skill.md"
+    source_files:
+      content_model: "templates/user-guide/user-guide-content-model.md"
+      human_rules: "rules/user-guide/user-guide-rules.md"
+      markdown_guidance: "templates/user-guide/markdown-topic-guidance.md"
+      page_template: "templates/user-guide/user-guide-page.template.md"
+      quick_reference: "templates/user-guide/user-guide-quick-reference.md"
+      overview: "templates/user-guide/readme.md"
+      examples:
+        - "templates/user-guide/examples/create-workspace-user-guide.md"
+    intended_consumers:
+      - "Workspace-local agent skills"
+      - "Other repositories using raw GitHub file URLs"
+      - "Markdown authoring and review workflows"
+    temporary_remote_usage:
+      recommendation: "Follow the registry's distribution policy."
+
   overview:
     name: "Overview"
     status: "active"

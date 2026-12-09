@@ -255,12 +255,12 @@ private URLs and define timeout, authentication, and transient-failure policy
 before enabling external checks.
 
 For Markdown-first content work, reuse the reporting approach only where it
-fits the content model. The User Guide remediation workflow has been retired;
-its incubating replacement is a Markdown page that may
-combine explanation, instructions, reference details, and troubleshooting
-around one reader goal. Do not impose formal topic types, a YAML guide map, or
-Release Notes' generated heading order on the page. Grow shared capabilities
-only where those workflows actually need them.
+fits the content model. The registered User Guide provides a report-first
+review and remediation workflow for a flexible Markdown page that may combine
+explanation, instructions, reference details, and troubleshooting around one
+reader goal. Do not impose formal topic types, a YAML guide map, or Release
+Notes' generated heading order on the page. Grow shared capabilities only
+where those workflows actually need them.
 
 **Next step:** exercise the pilot in a real consumer run before expanding it to
 other content types, tools, or CI enforcement.

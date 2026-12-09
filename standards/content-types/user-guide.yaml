@@ -1,0 +1,75 @@
+id: "user-guide"
+name: "User Guide"
+status: "active"
+last_updated: "2026-11-06"
+description: >-
+  Public content type for UI-grounded User Guide pages authored directly in
+  Markdown. One page is organized around a reader goal and can combine useful
+  context, tasks, reference information, and troubleshooting.
+
+ownership:
+  maintained_by: "Documentation Team"
+  repository_scope: "intuiract standards repository"
+
+distribution:
+  standards_mode: "remote"
+  allowed_modes: ["remote", "vendored"]
+  pinned_revision_required: false
+  default_revision: "main"
+  remote_resolved_commit_required: true
+  ephemeral_downloads_only: true
+  validation_report:
+    required:
+      - "standards_mode"
+      - "requested_revision"
+      - "manifest_url"
+      - "resolved_commit_sha"
+      - "entrypoint_hashes"
+
+content_contract:
+  authoring_unit: "one Markdown page"
+  organizing_principle: "reader goal or closely related workflow"
+  page_schema: "not_defined"
+  renderer: "not_defined"
+  notes:
+    - "The content model is a human-readable contract, not a data schema."
+    - "Pages may combine information forms; there is no required section sequence."
+    - "TGDP, Diátaxis, and DITA are optional editorial lenses, not required classifications."
+    - "Do not create a YAML guide map or impose a fixed page outline."
+
+entrypoints:
+  overview: "templates/user-guide/readme.md"
+  skill: "skills/user-guide/SKILL.md"
+  consumer_skill: "skills/user-guide/consumer-user-guide.skill.md"
+  review_and_remediate_skill: "skills/user-guide/review-and-remediate-user-guide.skill.md"
+  content_model: "templates/user-guide/user-guide-content-model.md"
+  human_rules: "rules/user-guide/user-guide-rules.md"
+  markdown_guidance: "templates/user-guide/markdown-topic-guidance.md"
+  authoring_guide: "templates/user-guide/authoring-guide.md"
+  quick_reference: "templates/user-guide/user-guide-quick-reference.md"
+  page_template: "templates/user-guide/user-guide-page.template.md"
+  editorial_patterns:
+    concept_explanation: "templates/user-guide/editorial-patterns/concept-explanation.md"
+    how_to_task: "templates/user-guide/editorial-patterns/how-to-task.md"
+    reference: "templates/user-guide/editorial-patterns/reference.md"
+    troubleshooting: "templates/user-guide/editorial-patterns/troubleshooting.md"
+  example_page: "templates/user-guide/examples/create-workspace-user-guide.md"
+  local_checks: "skills/user-guide/local-checks.md"
+  review_report_example: "skills/user-guide/examples/user-guide-review-report.example.yaml"
+
+consumer_usage:
+  workflow:
+    - "The project-facing skills/user-guide/SKILL.md can be copied as the standalone /user-guide entrypoint; it resolves the registry and this manifest itself."
+    - "A compatible generic Intuiract consumer bootstrap can also resolve this manifest and dispatch the selected operation."
+    - "Select author or review; dispatch to the corresponding workflow entrypoint above."
+    - "Use this manifest to resolve every Intuiract asset; do not hardcode asset paths in consumer workflows."
+    - "Reuse the resolver's requested revision and resolved commit SHA for all remote assets during the run."
+    - "Keep remote downloads in the ephemeral agent session workspace; vendored mode is an explicit offline exception."
+    - "Keep consumer-project tool installation and configuration under the consumer repository's ownership."
+  remote_reference_strategy:
+    recommendation: "Follow main by default and resolve the requested revision once to a commit for each run."
+  notes:
+    - "There is no User Guide page schema or deterministic Markdown renderer; those entrypoints are intentionally absent."
+    - "The review workflow assumes SME-supplied facts are approved and records that they were not independently fact-checked."
+    - "The local-check contract describes project-installed tools; Intuiract does not install or configure them."
+    - "The report example is an operational audit artifact, not a page schema."
