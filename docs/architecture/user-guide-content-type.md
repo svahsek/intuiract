@@ -16,8 +16,9 @@ same commit, and pass the run context to the workflow. The `author` operation
 selects `consumer_skill`; `review` selects `review_and_remediate_skill`.
 
 The manifest is authoritative for asset paths. Remote assets are fetched at
-the resolved SHA into the ephemeral agent session workspace. Vendored mode is
-the explicit offline exception and must be recorded with source hashes.
+the resolved SHA into a run-scoped ephemeral system-temp directory or another
+already-allowed session scratch path. Vendored mode is the explicit offline
+exception and must be recorded with source hashes.
 Consumer workflows must not use incubator paths, cached standards, or
 hardcoded asset locations.
 

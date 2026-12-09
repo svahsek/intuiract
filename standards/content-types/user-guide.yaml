@@ -40,8 +40,8 @@ content_contract:
 entrypoints:
   overview: "templates/user-guide/readme.md"
   skill: "skills/user-guide/SKILL.md"
-  consumer_skill: "skills/user-guide/consumer-user-guide.skill.md"
-  review_and_remediate_skill: "skills/user-guide/review-and-remediate-user-guide.skill.md"
+  consumer_skill: "skills/user-guide/authoring-workflow.md"
+  review_and_remediate_skill: "skills/user-guide/review-and-remediate-workflow.md"
   content_model: "templates/user-guide/user-guide-content-model.md"
   human_rules: "rules/user-guide/user-guide-rules.md"
   markdown_guidance: "templates/user-guide/markdown-topic-guidance.md"
@@ -64,7 +64,10 @@ consumer_usage:
     - "Select author or review; dispatch to the corresponding workflow entrypoint above."
     - "Use this manifest to resolve every Intuiract asset; do not hardcode asset paths in consumer workflows."
     - "Reuse the resolver's requested revision and resolved commit SHA for all remote assets during the run."
-    - "Keep remote downloads in the ephemeral agent session workspace; vendored mode is an explicit offline exception."
+    - >-
+      Keep remote downloads in a run-scoped ephemeral system-temp directory or
+      another already-allowed session scratch path; vendored mode is an
+      explicit offline exception.
     - "Keep consumer-project tool installation and configuration under the consumer repository's ownership."
   remote_reference_strategy:
     recommendation: "Follow main by default and resolve the requested revision once to a commit for each run."

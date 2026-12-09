@@ -33,9 +33,9 @@ Troubleshooting patterns are editorial prompts, not required page types.
   `consumer-repo/.github/skills/user-guide/SKILL.md` and invoke `/user-guide`.
   It resolves Intuiract's registry and manifest itself; no separate `/intuiract`
   skill is required.
-- [Author or update a page](../../skills/user-guide/consumer-user-guide.skill.md)
+- [Author or update a page](../../skills/user-guide/authoring-workflow.md)
   from SME-provided product information.
-- [Review and remediate a page](../../skills/user-guide/review-and-remediate-user-guide.skill.md)
+- [Review and remediate a page](../../skills/user-guide/review-and-remediate-workflow.md)
   with project-installed checks and a persistent report.
 - [Local-check contract](../../skills/user-guide/local-checks.md) for Vale,
   lychee, spelling, grammar, and optional mdschema.

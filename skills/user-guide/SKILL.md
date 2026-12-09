@@ -6,23 +6,26 @@ argument-hint: "Describe the User Guide task, target page, product context, and 
 
 # User Guide
 
-This is the **project-facing `/user-guide` entrypoint**. Copy this file to
-`consumer-repo/.github/skills/user-guide/SKILL.md` (or another Copilot CLI
-project skill directory). Invoke `/user-guide` with the task and objective.
+This is the **project-facing `/user-guide` dispatcher**. Copy only this file
+to `consumer-repo/.github/skills/user-guide/SKILL.md` (or another Copilot CLI
+project skill directory). Keep the directory name lowercase as shown, including
+on case-sensitive filesystems. Invoke `/user-guide` with the task and objective.
 This skill connects to Intuiract, resolves its registry and User Guide
 manifest, loads the workflow and standards needed for that request, then
 executes the selected workflow. It does not require a separate `/intuiract`
 skill or pre-supplied bootstrap context.
 
-The authoring and review workflows remain centrally maintained in Intuiract;
-fetch them for each run. Do not copy those workflow files, standards, schemas,
-or templates into the consumer repository.
+This dispatcher is distinct from the centrally maintained authoring and
+review workflow documents it loads from the manifest. Do not copy those
+supporting workflows, standards, schemas, or templates into the consumer
+repository.
 
 ## Consumer project configuration
 
-In the consumer copy, set project-level distribution preferences here. Keep
-product and run-specific values in `workflow_inputs` or
-`workflow_profiles`.
+In the consumer copy, set project-level distribution preferences here. If no
+consumer-specific values are configured, these values are the defaults:
+remote mode, `svahsek/intuiract`, and `main` resolved once per run. Keep
+product and run-specific values in `workflow_inputs` or `workflow_profiles`.
 
 ```yaml
 standards_mode: "remote"               # remote | vendored
@@ -54,10 +57,12 @@ technical route when their task is clear.
 | Create/update and then audit in one request | `author` then `review` | Run both workflows in that order; preserve review gates |
 
 For review, honor a requested `audit`, `suggest`, or `apply` mode. If omitted,
-use the review workflow's documented default. Ask one focused question only
-when the intended operation, target page, or essential product context cannot
-be determined. If the request is for another content type, do not apply User
-Guide rules to it; explain that this entrypoint is User Guide-specific.
+use `audit`; never edit the target unless the user clearly asks to fix, edit,
+or remediate the page, or `apply` is explicitly configured in
+`workflow_profiles`. Ask one focused question only when the intended
+operation, target page, or essential product context cannot be determined. If
+the request is for another content type, do not apply User Guide rules to it;
+explain that this entrypoint is User Guide-specific.
 
 ## Connect to Intuiract
 
@@ -78,9 +83,10 @@ Otherwise bootstrap directly as follows.
 
    Substitute the configured repository and revision safely. If resolution
    fails, stop and report the error; do not use a previous SHA or local copy.
-2. Fetch `standards/content-types.yaml` from that SHA into the agent's
-   ephemeral session workspace using the raw GitHub URL for the configured
-   repository, SHA, and repository-relative path. Read its
+2. Fetch `standards/content-types.yaml` from that SHA into a run-scoped
+   ephemeral directory under the operating system's temporary directory,
+   using the raw GitHub URL for the configured repository, SHA, and
+   repository-relative path. Read its
    `distribution_policy` entrypoint, load that policy from the same SHA, and
    verify that remote mode is allowed.
 3. Resolve `content_types.user-guide` from the registry. Confirm it is active
@@ -88,9 +94,11 @@ Otherwise bootstrap directly as follows.
    registry, also at the same SHA. Confirm the manifest identifies `user-guide`
    and permits the configured distribution mode.
 4. Use this same resolved SHA for every additional Intuiract file in this
-   run. Fetch manifest entrypoints into the ephemeral session workspace only;
-   never save them in or cache them under the consumer repository. Do not
-   resolve `main` again during the run.
+   run. Fetch manifest entrypoints into the same ephemeral temporary
+   directory; never save them in or cache them under the consumer repository.
+   If system-temp access is disabled, stop and report the exact path that
+   requires permission rather than repeatedly retrying or writing assets into
+   the consumer repository. Do not resolve `main` again during the run.
 
 ### Vendored mode
 
@@ -127,7 +135,8 @@ loaded path and hash.
 Load `editorial_patterns` only when useful to the request. For author-then-
 review, load both workflow entrypoints and the union of their required
 standards. Do not fetch unused examples or external references just to bulk
-out the session.
+out the session. A review-only request must never fetch the authoring workflow;
+an author-only request must never fetch the review workflow.
 
 Read the selected workflow completely and **execute it in this run**. Supply
 the merged workflow inputs and a run context containing the operation,
@@ -168,8 +177,8 @@ as one.
   Do not publish, alter project tool configuration, or modify unrelated
   pages.
 - **No standards vendoring by default:** Intuiract downloads belong only in
-  the ephemeral session workspace. The configured vendored mode is the
-  explicit offline exception and must be recorded with source hashes.
+  the run-scoped ephemeral temporary directory. The configured vendored mode
+  is the explicit offline exception and must be recorded with source hashes.
 
 ## Completion
 

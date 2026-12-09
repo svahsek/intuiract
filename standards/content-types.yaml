@@ -48,8 +48,8 @@ content_types:
     manifest: "standards/content-types/user-guide.yaml"
     templates_root: "templates/user-guide"
     skill: "skills/user-guide/SKILL.md"
-    consumer_skill: "skills/user-guide/consumer-user-guide.skill.md"
-    review_and_remediate_skill: "skills/user-guide/review-and-remediate-user-guide.skill.md"
+    consumer_skill: "skills/user-guide/authoring-workflow.md"
+    review_and_remediate_skill: "skills/user-guide/review-and-remediate-workflow.md"
     source_files:
       content_model: "templates/user-guide/user-guide-content-model.md"
       human_rules: "rules/user-guide/user-guide-rules.md"

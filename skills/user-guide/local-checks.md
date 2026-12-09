@@ -30,12 +30,20 @@ The project configuration determines each check's mode:
 If a project has no selected spelling or grammar tool, report it as
 `not_configured`; do not silently substitute another tool.
 
-For the current User Guide review profile, configure Vale, lychee, one spelling
-checker, and one approved grammar checker as `required` so the skill must run
-them and report their results. Keep grammar suggestions nonblocking unless the
-project deliberately sets a stricter threshold. Set mdschema to `auto` or
-`disabled` while this content type has no page schema; set it to `required`
-only when an applicable project-owned schema is available.
+If the consumer project has no local check configuration, use `auto` for
+checks with no explicit project policy: run only checks with established
+project-owned configuration, and record the rest as `not_configured`. Global
+installations alone do not count as project configuration. The editorial
+review may still complete, but any unconfigured `auto` check keeps the run
+from being `clean`; report it as `completed_with_open_findings`.
+This is the default when the consumer has not provided a check configuration.
+
+For a complete project quality gate, configure Vale, lychee, one spelling
+checker, and one approved grammar checker as `required`. A missing or
+unavailable `required` check blocks completion. Keep grammar suggestions
+nonblocking unless the project deliberately sets a stricter threshold. Set
+mdschema to `auto` or `disabled` while this content type has no page schema;
+set it to `required` only when an applicable project-owned schema is available.
 
 Example project-owned selection (the project supplies real paths and its
 chosen spelling/grammar tools):
@@ -107,9 +115,11 @@ Record for each check:
 
 Do not infer a clean result from exit status alone. Malformed or unexpected
 output, unrecognized status behavior, or unproven coverage is `failed`.
-Capture native output in the session workspace; put a concise, actionable
-summary in the persistent report and reference the raw artifact without copying
-potentially sensitive output into published documentation.
+Capture native output in an ephemeral directory under the operating system's
+temporary directory or another already-allowed session scratch path. Put a
+concise, actionable summary in the persistent report and reference the raw
+artifact without copying potentially sensitive output into published
+documentation.
 
 For link checks, distinguish local-path or anchor failures from external
 network failures. Do not rewrite an unresolved link unless its intended

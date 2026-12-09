@@ -25,7 +25,8 @@ Use this when drafting or reviewing one Markdown page.
 
 - [ ] Remove placeholders and author notes.
 - [ ] Check facts, links, Markdown rendering, image accessibility, and privacy.
-- [ ] Run the [review-and-remediate workflow](../../skills/user-guide/review-and-remediate-user-guide.skill.md)
+- [ ] Run the
+      [review-and-remediate workflow](../../skills/user-guide/review-and-remediate-workflow.md)
       and retain its report; it assumes SME facts are approved and records that
       they were not independently fact-checked.
 - [ ] Send unresolved behavior or role/version questions to the product SME.

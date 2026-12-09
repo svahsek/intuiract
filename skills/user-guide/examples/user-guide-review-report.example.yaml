@@ -1,6 +1,6 @@
 report_version: "0.1"
 run:
-  mode: "apply"
+  mode: "apply" # Example of an explicitly requested remediation run; default is audit.
   status: "completed_with_open_findings"
   report_path: ".intuiract/reports/user-guide/dsl-test-rig-20261209T120000-review.yaml"
   prior_report_path: "<prior audit report, if applying findings from a prior run>"
@@ -19,9 +19,12 @@ standards_provenance:
   requested_revision: "main"
   resolved_commit_sha: "<full commit SHA>"
   registry_url: "https://raw.githubusercontent.com/svahsek/intuiract/<sha>/standards/content-types.yaml"
+  registry_sha256: "<sha256>"
+  distribution_policy_url: "https://raw.githubusercontent.com/svahsek/intuiract/<sha>/standards/distribution.yaml"
+  distribution_policy_sha256: "<sha256>"
   manifest_url: "https://raw.githubusercontent.com/svahsek/intuiract/<sha>/standards/content-types/user-guide.yaml"
+  manifest_sha256: "<sha256>"
   entrypoint_hashes:
-    consumer_skill: "<sha256>"
     review_and_remediate_skill: "<sha256>"
     content_model: "<sha256>"
     human_rules: "<sha256>"
@@ -43,6 +46,17 @@ repository_context:
 project_checks_config:
   path: "<project config path or null>"
   sha256: "<sha256 or null>"
+report_yaml_validation:
+  status: "validated"
+  mode: "environment_fallback"
+  parser: "Ruby Psych"
+  version: "<version>"
+  executable: "<system Ruby executable path>"
+  invocation:
+    - "ruby"
+    - "-e"
+    - "require 'yaml'; YAML.load_file(ARGV.fetch(0))"
+    - "<report_path>"
 tool_checks:
   - tool: "vale"
     mode: "required"
@@ -123,6 +137,7 @@ tool_checks:
     blocks_completion_on_failure: false
     reason: "This User Guide content type has no page schema."
     findings: []
+validation_limitations: []
 findings:
   - id: "UGR-001"
     source: "tool"
@@ -171,3 +186,4 @@ summary:
   fact_check_performed: false
   required_checks_failed: []
   open_findings: 1
+  open_limitations: 0

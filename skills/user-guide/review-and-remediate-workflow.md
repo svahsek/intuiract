@@ -1,12 +1,3 @@
----
-name: user-guide-review-and-remediate
-description: >
-  Review an SME-authored Markdown User Guide against the registered Intuiract
-  contract, run configured local checks, write a persistent report, and
-  optionally apply bounded editorial fixes.
-argument-hint: "Provide target_page, mode, and report_path."
----
-
 # User Guide review and remediation
 
 ## Intuiract resolution and boundaries
@@ -44,7 +35,7 @@ verified factual error.
 
 ```yaml
 target_page: ""                    # Required repository-relative Markdown path
-mode: "apply"                       # audit | suggest | apply
+mode: "audit"                       # audit | suggest | apply
 repository_context_paths: []        # Optional relevant local docs
 project_checks_config: ""           # Project-owned tool configuration, if used
 prior_report_path: ""               # Optional report used for targeted remediation
@@ -52,9 +43,11 @@ report_path: ".intuiract/reports/user-guide/{slug}-{run_id}-review.yaml"
 finding_ids: []                     # Optional; in apply mode, limit edits to these report IDs
 ```
 
-Do not begin review until the target page, mode, report path, and bootstrap
-provenance are resolved. Read the complete target page and preserve its front
-matter, code, links, screenshots, and local conventions. Resolve `{slug}`
+Do not begin review until the target page, report path, and resolver provenance
+are resolved. `mode` defaults to `audit`; use `apply` only when explicitly
+requested by the user or configured in their review profile. Read the complete
+target page and preserve its front matter, code, links, screenshots, and local
+conventions. Resolve `{slug}`
 from the target filename and `{run_id}` to a unique UTC timestamp or run
 identifier. Interpret `report_path` from the consumer repository root. Create
 its parent directory if needed, but never overwrite an existing report;
@@ -68,9 +61,10 @@ choose a unique path instead.
 | `suggest` | Run checks and report findings plus a minimal remediation plan; do not edit. |
 | `apply` | Write initial findings to the report, apply bounded editorial fixes, rerun checks, and update the report with changes and remaining findings. |
 
-`apply` is the default. If `finding_ids` are supplied, edit only those
-findings. Otherwise, apply only eligible `auto_fix` and `editorial_fix`
-findings. Never apply a stale report: if the target page hash differs from
+`audit` is the default and never edits the target. In `apply`, if
+`finding_ids` are supplied, edit only those findings. Otherwise, apply only
+eligible `auto_fix` and `editorial_fix` findings. Never apply a stale report:
+if the target page hash differs from
 the finding's recorded input hash, rerun the audit before using that finding.
 When `finding_ids` are supplied, `prior_report_path` is required. Verify the
 prior report's target path and hash, then write this run's results to a new
@@ -140,30 +134,41 @@ manifest-resolved report example for its operational structure. The report
 must preserve:
 
 - bootstrap provenance: `standards_mode`, `requested_revision`,
-  `resolved_commit_sha`, registry and manifest references, and hashes of
-  loaded Intuiract entrypoints;
+  `resolved_commit_sha`, registry, policy, and manifest references and hashes,
+  plus hashes of loaded Intuiract entrypoints;
 - target path and initial/final SHA-256;
 - the assumption that SME facts were not independently checked;
 - tool configurations, check statuses, findings, and raw-output references;
+- the report-YAML parser, version, invocation, and whether it was
+  project-configured or an already-installed environment fallback;
 - baseline findings, remediation attempts, dispositions, and unresolved
   findings.
 
 The report is an operational audit artifact, not a User Guide page schema.
 Keep it outside published guide output. If the path already contains a report,
 do not overwrite it; choose a new path or explicitly continue that same run
-while preserving prior attempts. Confirm generated YAML parses using a
-project-installed parser; do not install a parser for this purpose.
+while preserving prior attempts. Validate generated YAML with a
+project-configured parser when available. If none is configured, use an
+already-installed runtime parser available to the session (for example Ruby
+Psych) and record its executable, version, and invocation as an environment
+fallback; do not install a parser. If no parser is available, mark YAML
+validation `unavailable` and do not report the run as clean.
 
 Include findings even when checks stop early. Record checks not attempted as
 `skipped` with the reason. Keep the initial page hash and baseline findings
 even after remediation.
 
 The overall run status is `clean`, `completed_with_open_findings`, `blocked`,
-or `incomplete`. A run is `blocked` when an Intuiract Must rule or required
-project check fails, is unavailable, or cannot be interpreted. Use
-`incomplete` when the target or standards could not be resolved or execution
-was interrupted. An editorial suggestion alone does not become a
-deterministic validation failure.
+or `incomplete`. A run is `clean` only when all required checks ran with
+proven coverage, all Intuiract Must rules were assessed, and no open findings
+remain. When optional `auto` checks are unconfigured, continue the editorial
+review but use `completed_with_open_findings`; record each unconfigured check
+as a validation limitation in the report and count it in `summary.open_limitations`.
+Never call that run clean. `blocked` means an
+Intuiract Must rule or required project check failed, was unavailable, or
+could not be interpreted. Use `incomplete` when the target or standards could
+not be resolved or execution was interrupted. An editorial suggestion alone
+does not become a deterministic validation failure.
 
 ### 5. Remediate and verify
 

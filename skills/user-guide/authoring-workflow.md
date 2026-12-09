@@ -1,9 +1,3 @@
----
-name: consumer-user-guide
-description: "Create or update one UI-grounded User Guide page in Markdown."
-argument-hint: "Provide the application/module, reader goal, product version, and available UI or SME sources."
----
-
 # User Guide authoring workflow
 
 ## Intuiract run context
