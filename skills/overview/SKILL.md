@@ -1,6 +1,6 @@
 ---
 name: overview
-description: 'Generate and maintain product/component overview pages using the centralized overview manifest, YAML schema, and rendering rules. One pipeline, two evidence sources: bootstrap-ingest an existing overview page and features page the first time, then patch the feature-coverage table on every subsequent release using the release-notes pipeline output.'
+description: 'Generate and maintain product/component overview pages using the centralized overview manifest, YAML schema, and rendering rules. One pipeline, two evidence sources: bootstrap-ingest an existing overview page and the Capabilities catalog with its linked per-capability Features catalogs the first time, then patch the feature-coverage table on every subsequent release using the release-notes pipeline output.'
 argument-hint: 'Provide the product name and, for ongoing runs, the release-notes evidence to patch against'
 ---
 
@@ -8,7 +8,8 @@ argument-hint: 'Provide the product name and, for ongoing runs, the release-note
 
 ## When To Use
 
-- Bootstrap a product's first `overview.yaml` from its existing overview page and features page.
+- Bootstrap a product's first `overview.yaml` from its existing overview page and the
+  Capabilities catalog with its linked per-capability Features catalogs.
 - Patch an existing `overview.yaml`'s feature-coverage table after a release ships.
 - Validate an overview YAML payload before converting it to Markdown.
 - Consume shared overview standards from another repository using direct file URLs.
@@ -18,6 +19,8 @@ argument-hint: 'Provide the product name and, for ongoing runs, the release-note
 **Registry & Manifests**:
 - Content registry: [../../standards/content-types.yaml](../../standards/content-types.yaml)
 - Overview manifest: [../../standards/content-types/overview.yaml](../../standards/content-types/overview.yaml)
+- Capabilities manifest: [../../standards/content-types/capabilities.yaml](../../standards/content-types/capabilities.yaml)
+- Features manifest: [../../standards/content-types/features.yaml](../../standards/content-types/features.yaml)
 - Upstream release-notes manifest: [../../standards/content-types/release-notes.yaml](../../standards/content-types/release-notes.yaml)
 
 **Canonical Evidence Model**:
@@ -53,7 +56,9 @@ this is enforced by `evidence-to-overview-mapping.yaml`, not left to judgment ca
 1. Locate the existing overview page for this product (if one exists — e.g. a page originally
    drafted from the retired `templates/overview/_old/overview-page.template.md`, or a consumer
    repo's own hand-written page).
-2. Locate the features page/doc for this product.
+2. Locate the product Capabilities catalog and follow each capability's Features catalog link.
+   Read the declared capability ID and name from each child catalog; report missing or mismatched
+   links instead of flattening an incomplete hierarchy silently.
 3. (Deferred) Code-repo ingestion is not yet implemented — skip it; do not block on it.
 4. Extract per-feature status claims and all narrative/architecture/deployment/configuration
    content.
@@ -174,6 +179,6 @@ compromised docs.
   not a partial one.
 - **Validation failures on CON-004**: The `upcomingFeatures` removal didn't happen atomically
   with the `featureCoverage` write — check the mapping's `upcoming_features_removal` rule ran.
-- **Bootstrap run looks incomplete**: Confirm both the existing overview page and the features
-  page were actually located — a missing features page degrades feature-status accuracy but
+- **Bootstrap run looks incomplete**: Confirm the Capabilities catalog and every linked child
+  Features catalog were located — a missing catalog degrades feature-coverage accuracy and
   should not silently produce an empty `featureCoverage` section without a log line saying so.

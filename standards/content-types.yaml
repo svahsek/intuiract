@@ -1,5 +1,5 @@
 version: "0.1.0"
-last_updated: "2026-11-03"
+last_updated: "2026-12-11"
 description: >-
   Central registry of content types that can be consumed from this
   repository by local agents, reusable skills, or external repositories.
@@ -72,8 +72,9 @@ content_types:
     visibility: "public"
     description: >-
       Schema-driven product/component overview pages maintained by a single incremental
-      pipeline: a one-time bootstrap ingestion (existing overview page + features page)
-      followed by ongoing patches driven by the release-notes pipeline's own output, so
+      pipeline: a one-time bootstrap ingestion (existing overview page + Capabilities catalog
+      and linked per-capability Features catalogs) followed by ongoing patches driven by the
+      release-notes pipeline's own output, so
       the feature-coverage table and upcoming-features list stay current with what actually
       shipped without a human rewriting the whole page every release.
     manifest: "standards/content-types/overview.yaml"
@@ -97,13 +98,45 @@ content_types:
     temporary_remote_usage:
       recommendation: "Follow the registry's distribution policy."
 
+  capabilities:
+    name: "Capabilities"
+    status: "active"
+    visibility: "public"
+    description: >-
+      A curated product-level catalog of broad capabilities, each linked to its
+      own child Features catalog. Capability membership is not inferred from
+      release evidence.
+    manifest: "standards/content-types/capabilities.yaml"
+    templates_root: "templates/capabilities"
+    skill: "skills/capabilities/SKILL.md"
+    consumer_skill: "skills/capabilities/consumer-capabilities.skill.md"
+    review_and_remediate_skill: "skills/features/review-and-remediate.skill.md"
+    source_files:
+      schema: "templates/capabilities/capabilities-schema.yaml"
+      rendering: "templates/capabilities/capabilities-rendering.yaml"
+      quick_reference: "templates/capabilities/capabilities-quick-reference.md"
+      overview: "templates/capabilities/readme.md"
+      catalog_page_template: "templates/capabilities/capabilities-page.template.md"
+      writing_guidelines: "templates/capabilities/capabilities-page.guidelines.md"
+      review_and_remediate_skill: "skills/features/review-and-remediate.skill.md"
+      examples:
+        - "templates/capabilities/examples/minimal-capabilities.yaml"
+        - "templates/capabilities/examples/comprehensive-capabilities.yaml"
+    intended_consumers:
+      - "Workspace-local agent skills"
+      - "Other repositories using raw GitHub file URLs"
+      - "Validation and rendering pipelines"
+    temporary_remote_usage:
+      recommendation: "Follow the registry's distribution policy."
+
   features:
     name: "Features"
     status: "active"
     visibility: "public"
     description: >-
-      An incremental, product-level feature catalog bootstrapped from an existing
-      page and updated from high-confidence shipped release evidence.
+      An incremental Features catalog scoped to one parent capability and
+      updated from high-confidence shipped release evidence after explicit
+      capability assignment. Individual feature pages are optional leaf documents.
     manifest: "standards/content-types/features.yaml"
     templates_root: "templates/features"
     skill: "skills/features/SKILL.md"
@@ -115,6 +148,9 @@ content_types:
       quick_reference: "templates/features/features-quick-reference.md"
       overview: "templates/features/readme.md"
       writing_guidelines: "templates/features/features-page.guidelines.md"
+      catalog_page_template: "templates/features/features-page.template.md"
+      single_feature_page_guidelines: "templates/features/single-feature-page.guidelines.md"
+      single_feature_page_template: "templates/features/single-feature-page.template.md"
       examples:
         - "templates/features/examples/minimal-features.yaml"
         - "templates/features/examples/comprehensive-features.yaml"

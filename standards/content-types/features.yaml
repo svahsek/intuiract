@@ -1,11 +1,11 @@
 id: "features"
 name: "Features"
 status: "active"
-last_updated: "2026-11-11"
+last_updated: "2026-12-11"
 description: >-
-  Public manifest for an incremental product feature catalog. Bootstrap from an
-  existing features page once; subsequent release-signal runs upsert shipped,
-  high-confidence features without replacing manually organized content.
+  Public manifest for a per-capability feature catalog. Each catalog belongs
+  to one stable capability; subsequent release-signal runs update shipped,
+  high-confidence features only after their parent capability is established.
 
 ownership:
   maintained_by: "Documentation Team"
@@ -27,6 +27,9 @@ entrypoints:
   quick_reference: "templates/features/features-quick-reference.md"
   overview: "templates/features/readme.md"
   writing_guidelines: "templates/features/features-page.guidelines.md"
+  catalog_page_template: "templates/features/features-page.template.md"
+  single_feature_page_guidelines: "templates/features/single-feature-page.guidelines.md"
+  single_feature_page_template: "templates/features/single-feature-page.template.md"
   skill: "skills/features/SKILL.md"
   review_and_remediate_skill: "skills/features/review-and-remediate.skill.md"
   consumer_skill: "skills/features/consumer-features.skill.md"
@@ -35,6 +38,13 @@ entrypoints:
   release_evidence_contract: "docs/course-correction/release-evidence-contract-v1.md"
   release_evidence_fields: "standards/release-evidence-fields.yaml"
   confidence_rule: "rules/release-evidence-confidence-rule.yaml"
+
+parent:
+  content_type: "capabilities"
+  manifest: "standards/content-types/capabilities.yaml"
+  relationship: "one_features_catalog_per_capability"
+  parent_id_field: "metadata.capabilityId"
+  parent_catalog_source_field: "featuresCatalog.source"
 
 upstream_dependency:
   content_type: "release-notes"
@@ -47,10 +57,12 @@ examples:
 
 consumer_usage:
   workflow:
-    - "Fetch this manifest and resolve all entrypoints from it."
-    - "Bootstrap features.yaml from the existing product features page once."
-    - "For later releases, upsert only qualifying items from release-evidence.yaml."
-    - "Validate features.yaml before rendering features.md."
+    - "Resolve the parent Capabilities manifest and select one capability."
+    - "Maintain one features.yaml per capability with matching capabilityId and capabilityName."
+    - "For later releases, update existing matches and add new items only after explicit capability assignment."
+    - "Validate the child catalog before rendering that capability's features.md."
   notes:
     - "release-evidence.yaml is the canonical upstream evidence; rendered release notes are not an input."
-    - "Manual grouping and operator-refined prose are retained during release-signal updates."
+    - "One feature has one canonical parent capability; do not duplicate it across child catalogs."
+    - "Unassigned release-evidence candidates remain in review output and are not appended to a catalog."
+    - "A standalone feature page is optional; use single_feature_page_template and single_feature_page_guidelines, not the catalog renderer."

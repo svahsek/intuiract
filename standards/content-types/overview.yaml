@@ -1,7 +1,7 @@
 id: "overview"
 name: "Overview"
 status: "active"
-last_updated: "2026-11-04"
+last_updated: "2026-12-11"
 description: >-
   Public manifest for the overview content type. Consumer repositories can fetch this
   file first, then resolve the schema, rendering rules, examples, and agent guidance from
@@ -52,11 +52,17 @@ examples:
   comprehensive: "templates/overview/examples/comprehensive-overview.yaml"
   evidence_sample: "templates/overview/examples/overview-evidence.sample.yaml"
 
+bootstrap_dependencies:
+  - content_type: "capabilities"
+    role: "Product capability index and source of child Features catalog links."
+  - content_type: "features"
+    role: "Per-capability feature names, descriptions, status claims, and page links."
+
 consumer_usage:
   workflow:
     - "Fetch this manifest file from the central repository."
     - "Resolve the schema and rendering files from the entrypoints section."
-    - "First run for a product: bootstrap-ingest the existing overview page + features page into overview.yaml."
+    - "First run for a product: bootstrap-ingest the existing overview page + Capabilities catalog and linked per-capability Features catalogs into overview.yaml."
     - "Every run after that: patch overview.yaml using the release-notes pipeline's output for the release that just shipped."
     - "Validate the YAML before rendering Markdown output."
     - "Optionally use the skill file as the orchestration contract for an agent."
@@ -69,5 +75,6 @@ consumer_usage:
     - "The consumer_skill is the central orchestration workflow; the registry's consumer_bootstrap can load it at runtime."
     - "The consumer bootstrap passes product configuration to the workflow; existing copied skills can continue using their inline Step 0a configuration."
     - "source_precedence, overview_evidence_fields, confidence_rule, and mapping are all required by the reconciliation and patch steps (Steps 4-5 of consumer_skill) — resolve them from this manifest the same way as schema/rendering, do not hardcode their paths."
+    - "For bootstrap, resolve the Capabilities and Features manifests from the central registry; the Capabilities catalog is the source of the per-capability Features catalog links."
     - "skill (skills/overview/SKILL.md) documents the full pipeline this manifest and consumer_skill implement — read it for the conceptual model, not for file paths, since every path it names is also an entrypoint above."
     - "legacy_manual_template and legacy_guideline are the pre-existing hand-written Markdown template/guideline this schema formalized, moved to _old/ once the schema stabilized (same convention as templates/release-notes/_old/). They are historical reference only — not maintained in sync with schema changes, and not part of the automated pipeline. Use quick_reference for an up-to-date human-readable structure instead."

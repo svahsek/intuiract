@@ -2,29 +2,41 @@ rules:
   structure:
     STR-001:
       severity: error
-      rule: "metadata, overview, and features must be present."
+      rule: "metadata, overview, and features must be present; metadata must identify exactly one parent capability."
     STR-002:
       severity: error
       field: metadata.lastUpdated
       pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+    STR-003:
+      severity: error
+      rule: "metadata.capabilityId must match an entry in the parent Capabilities catalog."
   content:
     CON-001:
       severity: error
       rule: "overview.narrative must be at least 50 characters."
     CON-002:
       severity: error
-      rule: "Every feature id and name must be unique."
+      rule: "Feature IDs and names must be unique within and across capability catalogs."
     CON-003:
       severity: error
       condition: "provenance == release_signal"
       requires: [sourceRelease, lastConfirmedDate]
     CON-004:
       severity: warning
-      rule: "Each feature should have a documentation URL."
+      rule: "Link a standalone feature page when one exists; not every catalog entry requires its own page."
     CON-005:
       severity: error
       prohibited: [TBD, TODO, FIXME, WIP, "Coming Soon", "[UPDATE THIS]"]
       applies_to: "all content fields"
+    CON-006:
+      severity: error
+      rule: "A feature has exactly one canonical parent capability; do not duplicate it across child catalogs."
+    CON-007:
+      severity: warning
+      rule: "Use keyBehaviors for feature behavior details; do not use that field to encode parent-capability membership."
+    CON-008:
+      severity: error
+      rule: "When supplied, feature status must be supported, partial, or unsupported; release_signal may only set supported."
   security:
     SEC-001:
       severity: error

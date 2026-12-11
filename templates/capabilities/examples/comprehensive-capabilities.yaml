@@ -1,0 +1,24 @@
+metadata:
+  productName: "Example Platform"
+  targetUsers: ["Developers", "Platform Administrators"]
+  lastUpdated: "2026-12-11"
+  lastUpdateSource: "bootstrap_ingestion"
+overview:
+  narrative: "Example Platform capabilities group related product outcomes and help developers and administrators find the specific features, guidance, and references relevant to their work."
+capabilities:
+  - id: "CAP-CLIENT-MANAGEMENT"
+    name: "Client management"
+    description: "Manage API clients and their credentials across the integration lifecycle."
+    targetUsers: ["Developers", "Platform Administrators"]
+    featuresCatalog:
+      title: "Client management features"
+      source: "docs/capabilities/client-management/features.yaml"
+      url: "client-management/features.md"
+  - id: "CAP-INTEGRATION-SETUP"
+    name: "Integration setup"
+    description: "Connect a client application to Example Platform and verify its integration."
+    targetUsers: ["Developers"]
+    featuresCatalog:
+      title: "Integration setup features"
+      source: "docs/capabilities/integration-setup/features.yaml"
+      url: "integration-setup/features.md"

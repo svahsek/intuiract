@@ -105,7 +105,8 @@ contribution:                          # REQUIRED
 There is **no per-run YAML**. `overview.yaml` is a single long-lived file per product.
 
 - **First run for a product** (`evidence_source: bootstrap_ingestion`): populate every section
-  from the existing overview page + features page.
+  from the existing overview page + Capabilities catalog and its linked
+  per-capability Features catalogs.
 - **Every run after that** (`evidence_source: release_signal`): patch **only**
   `featureCoverage` and `upcomingFeatures`, using the release-notes pipeline's own output for
   the release that just shipped. Every other section is read from the current file and written
@@ -186,7 +187,9 @@ not the automatic patch.
 ## AGENT WORKFLOW
 
 **Bootstrap run (first time for a product):**
-1. Ingest existing overview page (if any) + features page.
+1. Ingest the existing overview page (if any), the Capabilities catalog, and
+   the linked Features catalogs. Resolve the parent and child manifests from
+   the registry; do not assume one product-wide Features page.
 2. Normalize into `overview-evidence.yaml` (`evidence_source: bootstrap_ingestion`).
 3. Map every section into `overview.yaml` via `evidence-to-overview-mapping.yaml`'s `bootstrap_mapping`.
 4. Validate against `overview-rule.yaml`. Fix ERRORs before proceeding.
@@ -208,7 +211,7 @@ not the automatic patch.
 | Rewriting prose on a release_signal run | Regenerating `overview.narrative` because a feature shipped | Only touch `featureCoverage`/`upcomingFeatures`; leave prose untouched |
 | Dropping the roadmap entry | Adding a `featureCoverage` row without removing the matching `upcomingFeatures` item | Remove the `upcomingFeatures` entry atomically with the `featureCoverage` write (CON-004) |
 | Silent status flip | Flipping `status` to `supported` with no `sourceRelease` | Always set `sourceRelease` + `lastConfirmedDate` when `provenance == release_signal` (CON-003) |
-| Deleting unmatched rows during bootstrap | Removing a feature row because `features_page` doesn't mention it | Retain it and flag to `unresolved[]` for human confirmation instead |
+| Deleting unmatched rows during bootstrap | Removing a feature row because no linked Features catalog mentions it | Retain it and flag to `unresolved[]` for human confirmation instead |
 | Placeholder leftovers | `{PRODUCT_NAME}`, `TBD` in shipped output | Resolve every placeholder before rendering (CON-009) |
 | Inventing a category | Guessing which named category a net-new shipped feature belongs in during a release_signal run | Net-new rows always land in the flat `features` list; category assignment is bootstrap-only |
 | Asserting `partial` from a release signal | Setting `status: partial` with `provenance: release_signal` | Only `bootstrap_ingestion`/`manual_edit` may assert `partial` (CON-002b) |

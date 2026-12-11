@@ -1,18 +1,20 @@
 ---
-name: features-review-and-remediate
+name: capability-features-review-and-remediate
 description: >
-  Audit, propose, and safely improve an existing Features page against the
-  centralized Features standards without requiring release evidence or features.yaml.
-argument-hint: "Configure target_page and mode in Step 0; standards follow main by default."
+  Audit, propose, and safely improve a Capabilities catalog, per-capability
+  Features catalog, or individual feature page against centralized standards.
+argument-hint: "Configure target_page, page_kind, and mode in Step 0; standards follow main by default."
 ---
 
-# Features Page Review and Remediation
+# Capability, Features, and Single-Feature Page Review
 
 ## Purpose and Scope
 
-Use this consumer-facing skill to improve an existing Markdown Features page. The page itself is
-the required content input. Do not require `features.yaml`, release evidence, or source-code
-access.
+Use this consumer-facing skill to improve an existing Markdown page at any of
+these hierarchy levels: the product Capabilities catalog, one capability's
+Features catalog, or a standalone page about one feature. The page itself is
+the required content input. Do not require structured YAML, release evidence,
+or source-code access.
 
 This skill improves editorial quality; it does not verify product facts. Do not invent,
 remove, expand, or correct a feature claim unless the operator supplies an authoritative source
@@ -32,6 +34,7 @@ standards_revision: "main"                # branch, commit SHA, or tag; resolved
 standards_vendor_root: ""                 # required only when standards_mode is vendored
 
 # ─── OPTIONAL REVIEW CONTEXT ───────────────────────────────────────────────
+page_kind: "auto"                         # auto | capabilities_catalog | capability_features_catalog | single_feature_page
 repository_style_guide: ""                # repo-relative path, if one exists
 approved_finding_ids: []                  # required for review_required changes in apply mode
 report_path: "docs/reports/features-remediation-report.yaml"
@@ -50,23 +53,33 @@ lists. When a bootstrap run context is supplied, reuse its distribution settings
 snapshot; do not resolve the branch again. Do not begin until `target_page` and `mode` are
 resolved.
 
-## Step 1 - Load Intuiract Features Standards
+## Step 1 - Load Intuiract Hierarchy Standards
 
 Do not assume `standards/content-types/features.yaml` exists in the consumer repository.
 
-In `remote` mode, reuse the bootstrap's registry, manifest, and resolved SHA when supplied.
+In `remote` mode, reuse the bootstrap's registry, manifests, and resolved SHA when supplied.
 Otherwise resolve `standards_revision` (default `main`) once to a commit SHA using the GitHub
 commits API, then:
 
 1. Fetch the registry and its distribution policy from the resolved commit:
    `https://raw.githubusercontent.com/{intuiract_repository}/{resolved_commit_sha}/standards/content-types.yaml`.
-2. Read `content_types.features.manifest`.
-3. Fetch that manifest from the same resolved commit.
-4. Resolve and download its `schema`, `rendering`, `human_rules`, `quick_reference`,
-   `overview`, and `writing_guidelines` entrypoints only to the agent's ephemeral session
+2. Resolve `content_types.capabilities.manifest` and
+   `content_types.features.manifest` from the registry; fetch both manifests
+   from the same commit.
+3. Use the manifest relevant to the target page:
+   - Capabilities catalog: load its schema, rendering, rules, overview, and
+     catalog writing guidance.
+   - Per-capability Features catalog: load the Features schema, rendering,
+     rules, overview, and catalog writing guidance; verify its parent through
+     the Capabilities manifest.
+   - Single-feature page: load the Features manifest's
+     `single_feature_page_guidelines`; use catalog assets only to check its
+     parent and link context.
+4. Download only applicable entrypoints to the agent's ephemeral session
    workspace.
-5. Record the requested revision, registry URL, manifest URL, resolved commit SHA, and SHA-256 hash of every loaded
-   entrypoint in the review report.
+5. Record the requested revision, registry URL, applicable manifest URLs,
+   resolved commit SHA, and SHA-256 hash of every loaded entrypoint in the
+   review report.
 
 Never write Intuiract standards into the consumer repository. If the registry, manifest, or
 resolved revision cannot be loaded, stop with an error; do not review against unverified
@@ -78,7 +91,11 @@ modes automatically.
 
 ## Standards Precedence
 
-Use the manifest-resolved `writing_guidelines` for feature-page writing guidance.
+Use the Capabilities catalog guidance for the product-level index, the
+Features `writing_guidelines` for a catalog scoped to one capability, and
+`single_feature_page_guidelines` for an individual feature article. These
+are distinct hierarchy levels; do not apply catalog rendering requirements
+to a leaf page.
 
 - The target repository's documented style guide and terminology as higher-priority guidance
   when it exists.
@@ -98,9 +115,15 @@ Use the manifest-resolved `writing_guidelines` for feature-page writing guidance
 
 1. Read the complete target page and preserve its front matter, links, code blocks, and local
    conventions.
-2. Use the Features standards loaded in Step 1; do not hardcode asset paths.
-3. Determine whether the page is a product-level feature catalog, a feature-group page, or a
-   single-feature page. Apply the relevant guidance without forcing a different page type.
+2. Determine whether the target is a Capabilities catalog, a per-capability
+   Features catalog, or an individual feature page. Do not infer the level
+   from its filename alone.
+3. For a Features catalog, verify its declared capability ID against the
+   parent catalog when that source is available. For a feature page, verify
+   that it is linked from the correct Features catalog when that context is
+   available; report missing ownership rather than inventing it.
+4. Use only the applicable manifest-resolved guidance; do not hardcode asset
+   paths or force the page into a different level.
 
 ### 3. Audit
 
@@ -109,21 +132,21 @@ proposed change.
 
 | Area | Check |
 |---|---|
-| Structure | Heading hierarchy, title and overview, feature grouping, scanability, list consistency, and Markdown validity |
+| Structure | Heading hierarchy, correct catalog/page level, capability ownership and links, scanability, list consistency, and Markdown validity |
 | Editorial quality | Spelling, grammar, punctuation, active voice, plain language, terminology consistency, and concise benefit-first descriptions |
 | Style and accessibility | Descriptive links, readable list/table structure, code and UI formatting, and accessible heading order |
 | Links and placeholders | Malformed links, unresolved placeholders, empty headings, and broken local links when they can be checked |
 | Content integrity | Ambiguous claims, unsupported metrics, missing context, or unclear ownership; report these as review-required, not factual errors |
 
-Use the Features schema and rendering rules as a structural reference, not as a demand to
-convert an existing Markdown page into `features.yaml`.
+Use schemas and rendering rules as structural references for their respective
+catalogs, not as a demand to convert an existing Markdown page into YAML.
 
 ### 4. Classify Findings
 
 | Class | Examples | Apply automatically? |
 |---|---|---|
 | `auto_fix` | Typo, punctuation, obvious grammar error, Markdown spacing, malformed emphasis, inconsistent list marker | Yes, in `apply` mode |
-| `review_required` | Rewriting a feature description, changing benefit language, moving a feature to another group, changing a heading with inbound anchors, adding a cross-reference | Only after explicit approval |
+| `review_required` | Rewriting a feature description, changing benefit language, changing parent-capability assignment, changing a heading with inbound anchors, adding a cross-reference | Only after explicit approval |
 | `blocked_or_uncertain` | Product claim appears inaccurate, metric lacks a source, missing feature detail, link destination cannot be determined | No; explain what source or decision is needed |
 
 Never classify a factual feature claim as `auto_fix`.
@@ -151,7 +174,7 @@ findings:
     location: "line or heading"
     severity: "warning"
     class: "review_required"
-    standard: "Features writing guideline: lead with user benefits"
+    standard: "Single-feature page guideline SF-02: lead with the feature and outcome"
     finding: "Description identifies an implementation detail but not a user outcome."
     proposed_change: "Rewrite after operator approval."
 unresolved: []
@@ -173,7 +196,7 @@ suggestion into an edit.
 ## Completion Rules
 
 - Never publish or claim factual verification without a supplied authoritative source.
-- Do not create a `features.yaml` file as part of page remediation.
+- Do not create `capabilities.yaml` or `features.yaml` as part of page remediation.
 - Do not alter unrelated pages.
 - Do not apply a semantic rewrite solely because a general style guide prefers different wording.
 

@@ -50,7 +50,8 @@ This document bridges the conceptual model in [../course-correction/documentatio
   │  (Multiple renderers)           │
   ├─────────────────────────────────┤
   │ Release Notes Generator         │
-  │ Features Page Generator         │
+  │ Capability Catalog Maintainer   │
+  │ Features Catalog Workflow       │
   │ Overview Generator              │
   │ API Changes Generator           │
   │  (Each workflow resolves its    │
@@ -58,7 +59,7 @@ This document bridges the conceptual model in [../course-correction/documentatio
   └─────────────────────────────────┘
          ↓ ↓ ↓ ↓ ↓
    Structured Content
-   (YAML per release-driven type)
+   (YAML per structured type: curated or release-driven)
          ↓ ↓ ↓ ↓ ↓
   ┌─────────────────────────────────┐
   │  VALIDATION LAYER               │
@@ -84,10 +85,16 @@ This document bridges the conceptual model in [../course-correction/documentatio
               
   [Published Documentation]
      Release Notes
-     Features Page
+     Capabilities Catalog
+     Per-Capability Features Catalogs
+     Optional Single-Feature Pages
      Overviews
      API Docs
 ```
+
+The Capabilities catalog is curated from product-taxonomy decisions; release evidence does not
+create or remove capabilities. The per-capability Features workflow consumes shipped feature
+evidence only after an operator-approved parent-capability assignment.
 
 User Guides follow a separate authoring path: verified UI and SME sources
 inform a Markdown page. One page can combine explanation, instructions,
@@ -160,23 +167,27 @@ For each field in each item:
 
 **Purpose**: Convert normalized evidence into structured content for specific formats.
 
-**One Generator Per Content Type**:
+**One Workflow Per Content Type**:
 - **Release Notes Generator**: evidence → release-notes.yaml
-- **Features Page Generator**: evidence → features.yaml
-- **Overview Generator**: evidence → overview.yaml
+- **Capabilities Catalog Maintainer**: curated product taxonomy → capabilities.yaml
+- **Per-Capability Features Generator**: shipped evidence + approved parent assignment → one features.yaml per capability
+- **Overview Workflow**: bootstrap from existing overview + Capabilities/Features catalogs; subsequent coverage patches consume release-notes output
 - **API Changes Generator**: evidence → api-changes.yaml
 
-**Each Generator**:
+**Evidence-driven workflows**:
 
-1. Reads `release-evidence.yaml`
-2. Filters items by relevance (features for features page, all for release notes, etc.)
+1. Resolves declared inputs through the relevant content-type manifest.
+2. Where release evidence is an input, filters items by relevance (shipped feature items for the selected capability catalog, all eligible items for release notes, etc.).
 3. Maps fields using content-type-specific mapping file:
    - `templates/release-notes/evidence-to-release-notes-mapping.yaml`
    - `templates/features/evidence-to-features-mapping.yaml`
    - etc.
 4. Outputs structured YAML matching content-type schema
 
-**Key**: All generators consume the same evidence. No extraction or precedence logic in generators.
+The Capabilities catalog maintainer does not read or derive taxonomy from release evidence.
+Overview bootstrap follows the Capabilities catalog to its linked Features catalogs; ongoing
+overview updates continue to consume release-notes output. No extraction or precedence logic
+belongs in generators.
 
 ### 4. Validation Layer
 
@@ -320,7 +331,7 @@ docs/
 **Decision**: `release-evidence.yaml` is organization-independent. Content-type-specific normalization happens during generation (via mapping files), not during reconciliation.
 
 **Why**:
-- One evidence file serves multiple content types (release notes, features page, API changes, etc.).
+- One evidence file serves multiple content types (release notes, per-capability Features catalogs, API changes, etc.).
 - Don't lock evidence format to one schema.
 - Mapping files can evolve without re-reconciling.
 
@@ -392,7 +403,7 @@ By end of Week 4:
 
 Once this 4-week cycle is complete:
 
-1. Build extractors for other content types (features page, overview, API changes).
+1. Build and refine extractors for capability-assigned Features catalogs, overview, and API changes.
 2. Package as CLI tool (docintel) once extraction/reconciliation are stable.
 3. Add multi-repo aggregation.
 4. Integrate with deployment pipelines for automated updates.

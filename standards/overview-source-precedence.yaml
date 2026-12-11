@@ -8,8 +8,9 @@ automation authority — not embedded in skill prose, but machine-readable and d
 Unlike release-notes (one pipeline, evidence always comes from GitHub), the overview content
 type is a **single incremental pipeline with two possible evidence sources per run**:
 
-- `bootstrap_ingestion` — existing overview.md content + the features page (used on the very
-  first run for a product, and optionally re-run later as a deliberate full refresh)
+- `bootstrap_ingestion` — existing overview.md content + the Capabilities catalog and its
+  linked per-capability Features catalogs (used on the very first run for a product, and
+  optionally re-run later as a deliberate full refresh)
 - `release_signal` — the release-notes pipeline's own output (`release-notes.yaml` /
   `release-evidence.yaml`) for a single shipped release (used on every ongoing run)
 
@@ -20,15 +21,15 @@ between them on the same field (there shouldn't be one).
 
 ## Version
 
-- Version: 1.0.0
-- Last Updated: 2026-07-30
+- Version: 1.1.0
+- Last Updated: 2026-12-11
 - Authority: Standards maintainers
 
 ## Field-Level Precedence
 
 ```yaml
-version: "1.0.0"
-last_updated: "2026-07-30"
+version: "1.1.0"
+last_updated: "2026-12-11"
 description: "Field-level source precedence for overview evidence reconciliation"
 
 field_precedence:
@@ -42,7 +43,7 @@ field_precedence:
     description: "Product name"
     primary: "existing_overview_page"
     fallback:
-      - "features_page"
+      - "capabilities_catalog"
       - "manual_input"
     excluded_sources: ["release_signal"]
 
@@ -50,7 +51,7 @@ field_precedence:
     description: "Who the product is for"
     primary: "existing_overview_page"
     fallback:
-      - "features_page"
+      - "capabilities_catalog"
       - "manual_input"
     excluded_sources: ["release_signal"]
 
@@ -58,7 +59,8 @@ field_precedence:
     description: "One-sentence statement of what the product does"
     primary: "existing_overview_page"
     fallback:
-      - "features_page"
+      - "capabilities_catalog"
+      - "capability_features_catalogs"
       - "manual_input"
     excluded_sources: ["release_signal"]
 
@@ -67,11 +69,12 @@ field_precedence:
     primary: "existing_overview_page"
     fallback:
       - "manual_input"
-    excluded_sources: ["features_page", "release_signal"]
+    excluded_sources: ["capabilities_catalog", "capability_features_catalogs", "release_signal"]
     resolution_rule: |
       1. If an existing overview.md has an '## Overview' paragraph, use it verbatim.
       2. If missing entirely (true first-time authoring, not a refresh), draft from
-         features_page framing + operator input, then flag for human review — this is the
+         Capabilities catalog framing + operator input, using child Features catalogs only
+         for supporting detail, then flag for human review — this is the
          one narrative field allowed to be agent-drafted, because there is no existing prose
          to preserve.
       3. Never regenerate this field on a release_signal run, even if phrasing could be improved.
@@ -86,13 +89,13 @@ field_precedence:
   architecture.components:
     description: "'Key Components' breakdown (named internal building blocks + one-liners)"
     primary: "existing_overview_page"
-    excluded_sources: ["features_page", "release_signal"]
+    excluded_sources: ["capabilities_catalog", "capability_features_catalogs", "release_signal"]
     note: "A component list changing (a service renamed, split, or removed) is a structural/architectural event, not a shipped-feature event — it belongs in a deliberate bootstrap refresh, not an automatic per-release patch."
 
   deployment.prerequisites:
     description: "Tool/runtime versions needed before deployment"
     primary: "existing_overview_page"
-    excluded_sources: ["features_page", "release_signal"]
+    excluded_sources: ["capabilities_catalog", "capability_features_catalogs", "release_signal"]
     note: "Even when a release bumps a minimum runtime version, that's an operator decision to reflect deliberately, not something release-notes evidence should silently rewrite."
 
   sdkIntegration:
@@ -111,12 +114,12 @@ field_precedence:
     primary: "existing_overview_page"
     fallback:
       - "manual_input"
-    excluded_sources: ["features_page", "release_signal"]
+    excluded_sources: ["capabilities_catalog", "capability_features_catalogs", "release_signal"]
 
   configurations:
     description: "Configuration blocks"
     primary: "existing_overview_page"
-    excluded_sources: ["features_page", "release_signal"]
+    excluded_sources: ["capabilities_catalog", "capability_features_catalogs", "release_signal"]
 
   documentation:
   contribution:
@@ -137,24 +140,22 @@ field_precedence:
   featureCoverage.categories:
     description: "The set of named groupings itself (which categories exist, their names, hasStatusColumn) — distinct from the status of items within them, below"
     primary: "existing_overview_page"
-    fallback:
-      - "features_page"
     excluded_sources: ["release_signal"]
-    note: "release_signal can flip an item's status inside an existing category; it never adds, removes, renames, or re-scopes a category itself."
+    note: "Preserve categories from the overview page; capability membership does not create overview categories. release_signal never adds, removes, renames, or re-scopes a category."
 
   featureCoverage.features[*].name:
   featureCoverage.features[*].description:
   featureCoverage.categories[*].items[*].name:
   featureCoverage.categories[*].items[*].description:
     description: "Feature name/description in a coverage table, flat or categorized"
-    primary: "features_page"
+    primary: "capability_features_catalogs"
     fallback:
       - "existing_overview_page"
     resolution_rule: |
-      1. features_page is the most current, most detailed source for what a feature is called
-         and how it's described — trust it over a possibly-stale overview page.
+      1. The linked per-capability Features catalogs are the most current, most detailed source
+         for feature names and descriptions — trust them over a possibly-stale overview page.
       2. If a feature exists in an existing table (flat or within a category) but not in
-         features_page, retain it (do not silently drop rows the operator hasn't confirmed are
+         any linked Features catalog, retain it (do not silently drop rows the operator hasn't confirmed are
          gone) and flag it in unresolved[] for human confirmation rather than deleting.
     excluded_sources: ["release_signal"]
     note: "release_signal changes a row's status (see below), never its name/description, and never which category it lives in."
@@ -164,26 +165,26 @@ field_precedence:
     description: "supported / unsupported / planned / partial"
     primary: "release_signal"
     fallback:
-      - "features_page"
+      - "capability_features_catalogs"
       - "existing_overview_page"
     resolution_rule: |
-      0. "partial" can only ever be asserted by features_page or existing_overview_page
+      0. "partial" can only ever be asserted by an explicit child Features catalog or existing_overview_page
          (bootstrap sources) — release_signal only ever moves a row TO "supported", never TO
-         "partial". A release shipping one of several sub-capabilities behind a "partial" row
+         "partial". A release shipping one of several sub-features behind a "partial" row
          is a bootstrap/full-refresh judgment call about whether the row is now fully supported
          or still partial, not something the incremental patch decides on its own.
       1. On a release_signal run: if a feature named in featureCoverage (any category, or the
          flat list) or upcomingFeatures matches a shipped item in release-notes.yaml /
          release-evidence.yaml (shipped == true, confidence >= 60 per
          release-evidence-confidence-rule.yaml), flip status to "supported".
-      2. On a bootstrap_ingestion run: status comes from features_page (does the features page
-         document this as currently supported?), falling back to whatever the existing overview
-         page's ✅/❌ table already says if features_page is silent on it.
+      2. On a bootstrap_ingestion run: use an explicit status in a linked Features catalog when
+         present, falling back to the existing overview page's table. If neither source states
+         status, leave it unresolved; do not infer support from the feature's presence in a catalog.
       3. Tag_boundary rule from release-notes' own source-precedence.yaml still applies upstream —
          this file trusts release-notes.yaml's shipped_status field, it doesn't re-derive it.
     special_case: |
-      If features_page says "supported" but no release_signal has ever confirmed a shipping
-      release for it (e.g. it shipped before this pipeline existed), accept features_page's
+      If a Features catalog says "supported" but no release_signal has ever confirmed a shipping
+      release for it (e.g. it shipped before this pipeline existed), accept the catalog's
       claim during bootstrap_ingestion, tag provenance = "bootstrap_ingestion", and leave
       sourceRelease empty. Do not block on backfilling historical release evidence.
 
@@ -204,8 +205,6 @@ field_precedence:
   upcomingFeatures.items:
     description: "Planned/roadmap features not yet shipped"
     primary: "existing_overview_page"
-    fallback:
-      - "features_page"
     resolution_rule: |
       1. Retain whatever the existing overview page already lists as upcoming.
       2. On a release_signal run: any item here whose name matches a feature that just flipped
@@ -240,13 +239,13 @@ Resolution:
   human decision for a future bootstrap_ingestion pass, not automatic.
 ```
 
-### Scenario 3: features_page and existing overview page disagree during bootstrap
+### Scenario 3: a Features catalog and existing overview page disagree during bootstrap
 ```
-features_page: "Selective Disclosure" → supported
+capability_features_catalogs: "Selective Disclosure" → supported
 existing overview page table: "Selective Disclosure" → ❌ (unsupported)
 
 Resolution:
-→ features_page wins (primary source for status during bootstrap_ingestion).
+→ The explicit Features catalog status wins (primary source when provided during bootstrap_ingestion).
 → Flag in unresolved[] for one human confirmation pass on first bootstrap run only —
   after that, this field is under the pipeline's normal management.
 ```
@@ -269,3 +268,4 @@ following the same deep-merge convention as `source-precedence-overrides.yaml` f
 ## Version History
 
 - **v1.0.0** (2026-07-30): Initial field-level precedence model for the overview content type.
+- **v1.1.0** (2026-12-11): Bootstrap sources now follow the Capabilities catalog and its linked per-capability Features catalogs.

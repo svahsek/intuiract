@@ -1,0 +1,55 @@
+$schema: "http://json-schema.org/draft-07/schema#"
+$id: "https://github.com/intuiract/intuiract/templates/capabilities/schema/v1"
+title: "Product Capabilities Catalog"
+description: "Structured source for the product-level catalog of capabilities."
+type: object
+required: [metadata, overview, capabilities]
+properties:
+  metadata:
+    type: object
+    required: [productName, targetUsers]
+    properties:
+      productName: { type: string, minLength: 1, maxLength: 100 }
+      targetUsers:
+        type: array
+        minItems: 1
+        items: { type: string, minLength: 1 }
+      lastUpdated: { type: string, format: date, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+      lastUpdateSource:
+        type: string
+        enum: [bootstrap_ingestion, manual_edit]
+  overview:
+    type: object
+    required: [narrative]
+    properties:
+      narrative: { type: string, minLength: 50, maxLength: 800 }
+  capabilities:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required: [id, name, description, featuresCatalog]
+      properties:
+        id:
+          type: string
+          pattern: "^CAP-[A-Z0-9][A-Z0-9-]*$"
+          description: "Stable identity for the capability and its child Features catalog."
+        name: { type: string, minLength: 3, maxLength: 100 }
+        description: { type: string, minLength: 20, maxLength: 500 }
+        targetUsers:
+          type: array
+          items: { type: string, minLength: 1 }
+        featuresCatalog:
+          type: object
+          required: [title, source, url]
+          properties:
+            title: { type: string, minLength: 1, maxLength: 120 }
+            source:
+              type: string
+              minLength: 1
+              description: "Repository-relative path to this capability's canonical features.yaml."
+            url:
+              type: string
+              minLength: 1
+              format: uri-reference
+              description: "Link to this capability's Features catalog, relative or absolute."

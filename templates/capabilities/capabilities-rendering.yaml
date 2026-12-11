@@ -1,0 +1,31 @@
+renderingRules:
+  output: "capabilities.md"
+  source: "capabilities-schema.yaml"
+sections:
+  header:
+    template: |
+      ---
+      title: "{metadata.productName} Capabilities"
+      description: "Product capabilities for {join(metadata.targetUsers, ', ')}"
+      ---
+
+      # Capabilities
+
+      ## Overview
+
+      {overview.narrative}
+  capability:
+    template: |
+      ## {capability.name}
+
+      {capability.description}
+
+      **Features:** [{capability.featuresCatalog.title}]({capability.featuresCatalog.url})
+
+      {if capability.targetUsers}
+      **For:** {join(capability.targetUsers, ', ')}
+      {/if}
+rules:
+  - "Render capabilities in declared order."
+  - "Render each capability's Features catalog link with descriptive link text."
+  - "Omit empty optional fields."

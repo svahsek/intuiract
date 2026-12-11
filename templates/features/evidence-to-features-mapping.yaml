@@ -1,38 +1,48 @@
-version: "1.0.0"
-last_updated: "2026-11-03"
-description: "Map canonical release evidence into the incremental features catalog."
+version: "2.0.0"
+last_updated: "2026-12-11"
+description: "Map canonical release evidence into one capability-scoped Features catalog."
 
 release_signal_mapping:
   filtering:
     change_type: "feature"
     shipped_status: true
     confidence_threshold: 85
+  capability_scope:
+    source: "features.yaml metadata.capabilityId"
+    cardinality: "one parent capability per catalog and per feature"
+    existing_item: "Update only the catalog already owning the matched feature ID."
+    new_item: "Require an operator-approved item_id to capability_id assignment before adding."
+    unassigned: "Report as an unresolved candidate; do not append it to any capability catalog."
+    reassignment: "Require explicit operator approval and a move from the prior catalog; never duplicate."
   matching:
-    primary: "item.item_id -> features[*].id"
-    fallback: "case-insensitive item.normalized_for_release_notes.feature_name -> features[*].name"
-    no_match: "append an ungrouped feature; do not invent a user-journey group"
+    primary: "item.item_id -> features[*].id within the selected capability catalog"
+    fallback: "case-insensitive item.normalized_for_release_notes.feature_name -> features[*].name, for review only"
+    no_match: "report for capability assignment; do not infer a parent or append automatically"
   fields:
     id: "item.item_id"
     name: "item.normalized_for_release_notes.feature_name"
     description: "item.normalized_for_release_notes.feature_description"
+    status: "supported when shipped == true"
     useCase: "item.normalized_for_release_notes.feature_use_case"
-    keyCapabilities: "item.normalized_for_release_notes.feature_key_capabilities"
+    keyBehaviors: "item.normalized_for_release_notes.feature_key_capabilities"
     documentation.url: "item.normalized_for_release_notes.feature_documentation_link"
     relatedIssues: "item.normalized_for_release_notes.feature_related_issues"
     sourceRelease: "release.version"
     lastConfirmedDate: "release.release_date"
     provenance: "release_signal"
   preservation:
-    - "Retain an existing feature's group."
-    - "Do not overwrite existing non-empty operator-refined description, useCase, or keyCapabilities."
+    - "Retain the catalog's capabilityId and capabilityName from the Capabilities catalog."
+    - "Do not overwrite existing non-empty operator-refined description, useCase, keyBehaviors, documentation, or singleFeaturePage."
     - "Retain all features not represented in the current release evidence."
 
 bootstrap_mapping:
-  source: "existing product features page plus manual input"
-  target: "metadata, overview, featureGroups, and features"
+  source: "one capability's existing feature page plus its parent entry in capabilities.yaml"
+  target: "metadata.capabilityId, metadata.capabilityName, overview, and features"
   rule: "Set provenance to bootstrap_ingestion; do not require a sourceRelease."
 
 validation_before_write:
   - "Exclude items that are not shipped or score below 85; place them in unresolved review output."
-  - "Reject placeholder text and duplicate id or name values."
+  - "Require the selected capability ID to exist in capabilities.yaml."
+  - "Require explicit parent assignment for every net-new feature before writing it to a child catalog."
+  - "Reject placeholder text, duplicate IDs, duplicate names, and duplicate ownership across capability catalogs."
   - "Validate features.yaml against features-schema.yaml before rendering."

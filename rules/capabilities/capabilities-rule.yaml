@@ -1,0 +1,39 @@
+rules:
+  structure:
+    STR-001:
+      severity: error
+      rule: "metadata, overview, and capabilities must be present."
+    STR-002:
+      severity: error
+      field: metadata.lastUpdated
+      pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+    STR-003:
+      severity: error
+      rule: "Each capability must link to its own Features catalog."
+  content:
+    CON-001:
+      severity: error
+      rule: "overview.narrative must be at least 50 characters."
+    CON-002:
+      severity: error
+      rule: "Capability IDs and names must be unique."
+    CON-003:
+      severity: error
+      rule: "Each capability must have one stable CAP-* ID and a non-empty Features catalog URL."
+    CON-004:
+      severity: error
+      prohibited: [TBD, TODO, FIXME, WIP, "Coming Soon", "[UPDATE THIS]"]
+      applies_to: "all content fields"
+    CON-005:
+      severity: warning
+      rule: "Describe a capability as a product ability or outcome; do not duplicate its feature list in the catalog."
+  integrity:
+    INT-001:
+      severity: error
+      rule: "Every Features catalog link must resolve to the catalog for the matching capability ID."
+    INT-002:
+      severity: error
+      rule: "Every featuresCatalog.source path must resolve to a child features.yaml whose metadata.capabilityId matches the parent capability ID."
+  prose:
+    PRO-001: { vale_style: "Capabilities/NoMarketing.yml" }
+    PRO-002: { vale_style: "Capabilities/ConsistentTense.yml" }

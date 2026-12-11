@@ -39,7 +39,7 @@ phase draws from one of two sources depending on when it's run:
 | | Bootstrap ingestion | Release signal |
 |---|---|---|
 | **When** | First run for a product (or a deliberate full refresh) | Every release after that |
-| **Reads from** | Existing overview page + features page (code-repo ingestion deferred) | The release-notes pipeline's own output for one release |
+| **Reads from** | Existing overview page + Capabilities catalog and linked per-capability Features catalogs (code-repo ingestion deferred) | The release-notes pipeline's own output for one release |
 | **Writes to** | Every schema section | Only `featureCoverage` and `upcomingFeatures` |
 | **Touches prose?** | Yes — this is the only time narrative fields are populated/refreshed | Never |
 

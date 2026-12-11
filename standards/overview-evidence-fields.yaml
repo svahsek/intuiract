@@ -20,7 +20,7 @@ version:
   description: "Schema version of this evidence file"
   cardinality: "required"
   type: "string"
-  example: "1.0.0"
+  example: "1.1.0"
 
 product.name:
   cardinality: "required"
@@ -46,7 +46,8 @@ evidence_source_detail:
     release_version: { type: "string", example: "0.15.0", note: "Required if evidence_source == release_signal" }
     release_evidence_path: { type: "string", note: "Path to the release-notes pipeline's release-evidence.yaml or release-notes.yaml consumed" }
     existing_overview_path: { type: "string", note: "Required if evidence_source == bootstrap_ingestion" }
-    features_page_path: { type: "string" }
+    capabilities_catalog_yaml_path: { type: "string" }
+    features_catalog_yaml_paths: { type: "array", items: { type: "string" } }
     code_repo_path: { type: "string", note: "Deferred capability — populated only once code-repo ingestion is implemented" }
 ```
 
@@ -65,6 +66,17 @@ item.feature_name:
   type: "string"
   example: "SD-JWT VC Issuance Support"
 
+item.capability_id:
+  description: "Stable parent capability ID from the Capabilities catalog, when sourced from a child Features catalog"
+  cardinality: "conditional"
+  type: "string"
+  pattern: "^CAP-[A-Z0-9][A-Z0-9-]*$"
+
+item.capability_name:
+  description: "Parent capability name retained for traceability during bootstrap"
+  cardinality: "conditional"
+  type: "string"
+
 item.description:
   cardinality: "optional"
   type: "string"
@@ -74,7 +86,7 @@ item.status:
   cardinality: "required"
   type: "string"
   enum: ["supported", "unsupported", "planned", "partial"]
-  note: "'partial' may only be asserted when item.source is features_page or existing_overview_page. An item with item.source == release_notes_evidence must never assert 'partial' — release signal only ever confirms a full ship (see overview-source-precedence.yaml's resolution_rule step 0 for featureCoverage status)."
+  note: "'partial' may only be asserted by an explicit capability Features catalog or existing_overview_page. An item with item.source == release_notes_evidence must never assert 'partial' — release signal only ever confirms a full ship (see overview-source-precedence.yaml's resolution_rule step 0 for featureCoverage status)."
 
 item.matched_existing_row:
   description: "Whether this item matches an existing row in featureCoverage (a category, or the flat features list) or upcomingFeatures.items"
@@ -94,7 +106,7 @@ item.source:
   description: "Which input produced this item"
   cardinality: "required"
   type: "string"
-  enum: ["features_page", "existing_overview_page", "release_notes_evidence"]
+  enum: ["capability_features_catalog", "existing_overview_page", "release_notes_evidence"]
 
 item.source_release_version:
   description: "If source == release_notes_evidence: the shipped release version"
@@ -144,7 +156,7 @@ unresolved.item_id:
 unresolved.reason:
   cardinality: "required"
   type: "string"
-  example: "features_page lists 'Selective Disclosure' as supported; existing overview page table marks it unsupported"
+  example: "A child Features catalog lists 'Selective Disclosure' as supported; existing overview page table marks it unsupported"
 
 unresolved.severity:
   cardinality: "required"
@@ -186,3 +198,4 @@ metadata.generated_by:
 ## Version History
 
 - **v1.0.0** (2026-07-30): Initial field glossary for the overview evidence contract.
+- **v1.1.0** (2026-12-11): Bootstrap evidence now records the Capabilities catalog and linked per-capability Features catalogs.

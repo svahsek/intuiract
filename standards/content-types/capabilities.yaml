@@ -1,0 +1,56 @@
+id: "capabilities"
+name: "Capabilities"
+status: "active"
+last_updated: "2026-12-11"
+description: >-
+  Curated product-level catalog of broad abilities and outcomes. Each
+  capability has a stable identity and links to exactly one child Features
+  catalog; release evidence does not create or remove capabilities.
+
+ownership:
+  maintained_by: "Documentation Team"
+  repository_scope: "intuiract standards repository"
+
+distribution:
+  standards_mode: "remote"
+  allowed_modes: ["remote", "vendored"]
+  pinned_revision_required: false
+  default_revision: "main"
+  remote_resolved_commit_required: true
+  ephemeral_downloads_only: true
+  validation_report:
+    required: ["standards_mode", "requested_revision", "manifest_url", "resolved_commit_sha", "entrypoint_hashes"]
+
+entrypoints:
+  schema: "templates/capabilities/capabilities-schema.yaml"
+  rendering: "templates/capabilities/capabilities-rendering.yaml"
+  quick_reference: "templates/capabilities/capabilities-quick-reference.md"
+  overview: "templates/capabilities/readme.md"
+  catalog_page_template: "templates/capabilities/capabilities-page.template.md"
+  writing_guidelines: "templates/capabilities/capabilities-page.guidelines.md"
+  skill: "skills/capabilities/SKILL.md"
+  consumer_skill: "skills/capabilities/consumer-capabilities.skill.md"
+  review_and_remediate_skill: "skills/features/review-and-remediate.skill.md"
+  human_rules: "rules/capabilities/capabilities-rule.yaml"
+  examples:
+    minimal: "templates/capabilities/examples/minimal-capabilities.yaml"
+    comprehensive: "templates/capabilities/examples/comprehensive-capabilities.yaml"
+
+children:
+  features:
+    manifest: "standards/content-types/features.yaml"
+    relationship: "one_features_catalog_per_capability"
+    child_parent_id_field: "metadata.capabilityId"
+    parent_catalog_link_field: "featuresCatalog.url"
+    parent_catalog_source_field: "featuresCatalog.source"
+
+consumer_usage:
+  workflow:
+    - "Maintain one curated capabilities.yaml for the product."
+    - "Give each capability a stable CAP-* ID, a child features.yaml source path, and a rendered Features catalog link."
+    - "Resolve the child Features manifest for the per-capability catalog contract."
+    - "Validate capability IDs and child catalog links before rendering capabilities.md."
+  notes:
+    - "Capability membership is a product taxonomy decision, not inferred from release evidence."
+    - "Resolve featuresCatalog.source relative to capabilities.yaml and verify the child metadata.capabilityId."
+    - "A standalone feature document is a leaf linked from a Features catalog, not a capability entry."

@@ -7,7 +7,7 @@ This comprehensive categorization shows that MOSIP maintains a rich, multi-layer
 Overview/Introduction  
 Features  
 Release Notes  
-Roadmap  
+Roadmap
 
 #### Technical Writer (TW)
 User Guides  

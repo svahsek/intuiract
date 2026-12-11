@@ -1,38 +1,48 @@
 ---
 name: features-consumer
-description: "Maintain this repository's incremental features catalog from central standards and canonical release evidence."
+description: "Maintain one capability's Features catalog from central standards and canonical release evidence."
+argument-hint: "Provide capability_id, that capability's features.yaml, release-evidence.yaml, and approved item-to-capability assignments."
 ---
 
 # Features Consumer Skill
 
-## Standards Configuration
+## Standards configuration
 
-```yaml
-standards_mode: "remote"                  # remote | vendored; remote is required by default
-intuiract_repository: "svahsek/intuiract"
-standards_revision: "main"                # branch, commit SHA, or tag; resolved once per run
-standards_vendor_root: ""                 # required only when standards_mode is vendored
-```
-
-When invoked through the consumer bootstrap, reuse its distribution settings, resolved snapshot,
-and explicitly supplied `workflow_inputs`; do not resolve the branch again. Otherwise, in
-`remote` mode resolve the requested revision once to a commit SHA using the GitHub commits API.
-Fetch the registry, its distribution policy, the Features manifest, and all resolved entrypoints
-from that SHA only into the agent's ephemeral session workspace. Never copy
-standards into the consumer repository. If the resolved revision cannot be loaded, stop with an
-error; do not skip validation or fall back locally.
+Use the consumer bootstrap's repository, revision, and distribution settings
+when supplied. Otherwise resolve `main` for `svahsek/intuiract` to one commit
+SHA and fetch the registry, Capabilities manifest, Features manifest, and
+required entrypoints from that same snapshot. Keep standards downloads in the
+agent's ephemeral workspace; never copy them into the consumer repository.
+Stop with an error if a required manifest or asset cannot be loaded.
 
 `vendored` mode is an explicit offline exception. Load standards only from
-`standards_vendor_root`; never switch modes implicitly.
+the configured vendor root and record hashes and mode in the validation
+report.
 
 ## Workflow
 
-1. Resolve the Features manifest and its entrypoints from the configured mode.
-2. On first use, map the existing product features page into `features.yaml`.
-3. For each shipped release, load `release-evidence.yaml` through the resolved release-notes
-   manifest. Filter to shipped features with confidence at least 85.
-4. Upsert qualifying features by `item_id`. Preserve prior groups and non-empty editorial
-   fields; append net-new features without a group for operator classification.
-5. Validate `features.yaml` before rendering `features.md`. Do not render invalid output.
-   Record the standards mode, requested revision, manifest URL, resolved commit SHA, and SHA-256 hash of every
-   loaded entrypoint in the validation report.
+1. Resolve the Capabilities manifest, then its child Features manifest.
+2. Require `capability_id` and verify that it exists in the Capabilities
+   catalog. Maintain one `features.yaml` per capability with matching
+   `metadata.capabilityId` and `metadata.capabilityName`.
+3. For each release, load canonical `release-evidence.yaml` through the
+   resolved Release Notes manifest. Filter to shipped `feature` items with
+   confidence of at least 85.
+4. Upsert a matched item only in the catalog that already owns it. Add a
+   net-new item only when an explicit operator-approved assignment maps its
+   evidence `item_id` to this capability. Report unassigned candidates
+   without adding them. Require approval to move ownership; never duplicate a
+   feature across catalogs.
+5. Preserve operator-refined content, provenance, and optional single-feature
+   page links. Evidence field `feature_key_capabilities` maps to
+   `keyBehaviors`; it is not the feature's parent capability.
+6. Validate the selected catalog and check sibling catalogs for duplicate
+   feature IDs before rendering that capability's `features.md`. Do not
+   render invalid output.
+7. Record the standards mode, requested revision, resolved SHA, manifest
+   URLs, loaded entrypoint hashes, selected capability ID, assignments, and
+   unresolved evidence in the validation report.
+
+Do not create a standalone feature page for every catalog entry. When
+authoring or reviewing one, load the `single_feature_page_template` and
+`single_feature_page_guidelines` entrypoints from the Features manifest.

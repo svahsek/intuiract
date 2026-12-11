@@ -1,0 +1,15 @@
+metadata:
+  productName: "Example Platform"
+  targetUsers: ["Developers"]
+  lastUpdated: "2026-12-11"
+  lastUpdateSource: "manual_edit"
+overview:
+  narrative: "Example Platform capabilities describe the broad outcomes available to developers and direct readers to the specific features that provide each outcome."
+capabilities:
+  - id: "CAP-CLIENT-MANAGEMENT"
+    name: "Client management"
+    description: "Manage API clients and their credentials across the integration lifecycle."
+    featuresCatalog:
+      title: "Client management features"
+      source: "docs/capabilities/client-management/features.yaml"
+      url: "client-management/features.md"

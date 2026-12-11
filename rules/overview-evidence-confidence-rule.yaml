@@ -1,8 +1,8 @@
 # overview-evidence-confidence-rule.yaml
 
-version: "1.0"
+version: "1.1"
 description: "Confidence scoring rules for overview evidence items. Used by reconciliation to decide whether a feature-status patch auto-applies, applies with a warning, or requires manual review."
-last_updated: "2026-07-30"
+last_updated: "2026-12-11"
 
 # Simpler than release-evidence-confidence-rule.yaml's 5-component/100-point model because
 # overview evidence isn't gating a release train — it's deciding whether to trust a claim about
@@ -15,8 +15,8 @@ scoring_components:
     component_name: "Documentation Presence"
     max_points: 40
     rules:
-      - name: "explicit_features_page_entry"
-        description: "features_page explicitly documents this feature with a clear status"
+      - name: "explicit_capability_features_catalog_entry"
+        description: "A linked per-capability Features catalog explicitly documents this feature with a clear status"
         points: 40
       - name: "release_notes_feature_entry"
         description: "release-notes evidence has a normalized_for_release_notes.feature_* entry naming this feature"
@@ -41,7 +41,7 @@ scoring_components:
         description: "release-notes evidence shows the item as planned/in-progress but not yet shipped"
         points: 15
       - name: "bootstrap_only_no_release_evidence"
-        description: "No release-notes evidence exists at all (e.g. feature shipped before this pipeline existed); status asserted from features_page/overview page only"
+        description: "No release-notes evidence exists at all (e.g. feature shipped before this pipeline existed); status asserted from a child Features catalog or overview page only"
         points: 20
         note: "Not zero — a pre-existing, already-documented feature shouldn't be penalized for predating the pipeline. See special_case in overview-source-precedence.yaml."
       - name: "no_release_evidence_and_undocumented"
@@ -60,7 +60,7 @@ scoring_components:
         description: "Feature not previously listed anywhere; this is a net-new row"
         points: 15
       - name: "contradicts_existing_overview"
-        description: "New claim conflicts with the existing overview page's table (e.g. features_page says supported, overview page says unsupported)"
+        description: "New claim conflicts with the existing overview page's table (e.g. a child Features catalog says supported, overview page says unsupported)"
         points: 5
         note: "Low but nonzero — the newer source is usually right, but a contradiction always needs the unresolved[] flag regardless of score."
     penalty_for_gap: 10
@@ -68,17 +68,20 @@ scoring_components:
 # Confidence Score Tiers
 
 auto_apply_threshold: 80
-  description: "Score >= 80: Patch overview.yaml automatically. No operator intervention needed."
-  approval_required: false
-
 apply_with_warning_threshold: 50
-  description: "Score 50-79: Apply the patch but flag it with a confidence warning in the run's validation report."
-  approval_required: false
-
 manual_review_threshold: 0
-  description: "Score < 50: Do not patch. Move to unresolved[] for operator review."
-  approval_required: true
-  action: "Leave the existing overview.yaml row untouched; operator reviews and approves manually"
+
+confidence_tier_details:
+  auto_apply:
+    description: "Score >= 80: Patch overview.yaml automatically. No operator intervention needed."
+    approval_required: false
+  apply_with_warning:
+    description: "Score 50-79: Apply the patch but flag it with a confidence warning in the run's validation report."
+    approval_required: false
+  manual_review:
+    description: "Score < 50: Do not patch. Move to unresolved[] for operator review."
+    approval_required: true
+    action: "Leave the existing overview.yaml row untouched; operator reviews and approves manually"
 
 # Calculation Algorithm
 
@@ -117,7 +120,7 @@ examples:
 
   example_2:
     item: "Selective Disclosure"
-    scenario: "features_page says supported; existing overview page table says unsupported"
+    scenario: "A child Features catalog says supported; existing overview page table says unsupported"
     scoring:
       doc_presence: 40
       release_confirmation: 20  # bootstrap_only_no_release_evidence
@@ -140,7 +143,7 @@ examples:
 # Version & Change Log
 
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   created_date: "2026-07-30"
   status: "Draft"
 
@@ -151,3 +154,7 @@ change_log:
       - "Initial 3-component confidence model for overview evidence (doc_presence, release_confirmation, consistency)"
       - "Defined auto_apply (80+), apply_with_warning (50-79), manual_review (<50) tiers"
       - "Added the contradiction override: always flag to unresolved[] regardless of score"
+  - version: "1.1.0"
+    date: "2026-12-11"
+    changes:
+      - "Bootstrap documentation-presence references now use per-capability Features catalogs."

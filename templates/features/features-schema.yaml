@@ -1,15 +1,20 @@
 $schema: "http://json-schema.org/draft-07/schema#"
-$id: "https://github.com/intuiract/intuiract/templates/features/schema/v1"
-title: "Product Features"
-description: "Structured, incremental source for a product feature catalog"
+$id: "https://github.com/intuiract/intuiract/templates/features/schema/v2"
+title: "Capability Features"
+description: "Structured, incremental source for one capability's feature catalog"
 type: "object"
 required: [metadata, overview, features]
 properties:
   metadata:
     type: object
-    required: [productName, targetUsers]
+    required: [productName, capabilityId, capabilityName, targetUsers]
     properties:
       productName: { type: string, minLength: 1, maxLength: 100 }
+      capabilityId:
+        type: string
+        pattern: "^CAP-[A-Z0-9][A-Z0-9-]*$"
+        description: "The one canonical parent capability for this entire catalog."
+      capabilityName: { type: string, minLength: 3, maxLength: 100 }
       targetUsers:
         type: array
         minItems: 1
@@ -23,37 +28,36 @@ properties:
     required: [narrative]
     properties:
       narrative: { type: string, minLength: 50, maxLength: 800 }
-  featureGroups:
-    type: array
-    description: "Optional operator-defined user-journey or stakeholder group order."
-    items:
-      type: object
-      required: [name]
-      properties:
-        name: { type: string, minLength: 3, maxLength: 100 }
-        description: { type: string, maxLength: 300 }
   features:
     type: array
     minItems: 1
     items:
       type: object
-      required: [id, name, description, keyCapabilities]
+      required: [id, name, description]
       properties:
         id: { type: string, pattern: "^REL-\\d+$", description: "Stable release-evidence item ID" }
         name: { type: string, minLength: 5, maxLength: 100 }
         description: { type: string, minLength: 20, maxLength: 300 }
-        group: { type: string, description: "Optional matching featureGroups name; ungrouped features render as Recently Added Features." }
+        status:
+          type: string
+          enum: [supported, partial, unsupported]
         useCase: { type: string, minLength: 10, maxLength: 250 }
-        keyCapabilities:
+        keyBehaviors:
           type: array
-          minItems: 1
           maxItems: 8
-          items: { type: string, minLength: 5, maxLength: 250 }
+          items: { type: string, minLength: 3, maxLength: 250 }
         documentation:
           type: object
+          required: [title, url]
           properties:
-            title: { type: string }
-            url: { type: string, format: uri }
+            title: { type: string, minLength: 1 }
+            url: { type: string, minLength: 1, format: uri-reference }
+        singleFeaturePage:
+          type: object
+          required: [title, url]
+          properties:
+            title: { type: string, minLength: 1 }
+            url: { type: string, minLength: 1, format: uri-reference }
         relatedIssues:
           type: array
           items: { type: string }

@@ -2,7 +2,8 @@
 name: overview-consumer
 description: >
   Generate and maintain this product's overview page. Fetches standards from the central
-  .github registry, bootstrap-ingests the existing overview page and features page the first
+  registry, bootstrap-ingests the existing overview page and Capabilities catalog with its
+  linked per-capability Features catalogs the first
   time a product runs this, then patches only the feature-coverage table on every release
   after that using the release-notes pipeline's own output. Configuration can be passed by the
   consumer bootstrap or provided inline in Step 0a.
@@ -14,7 +15,7 @@ argument-hint: 'Provide product configuration through the consumer bootstrap or 
 ## When To Use
 
 - First time setting this up for a product: bootstrap `overview.yaml` from the existing
-  overview page and features page.
+  overview page and the Capabilities catalog with its linked per-capability Features catalogs.
 - After every release ships: patch the feature-coverage table using that release's output
   from the release-notes pipeline.
 - To force a full refresh of a product's overview page (rare — see Step 0a `force_full_refresh`).
@@ -26,7 +27,8 @@ This is **one pipeline, not two skills**. The branch taken at Step 3 is auto-det
 something you choose per invocation:
 
 - If `{output_dir}/overview.yaml` does not exist yet, or `force_full_refresh: true` is set in
-  Step 0a → **bootstrap mode**. Reads the existing overview page + features page.
+  Step 0a → **bootstrap mode**. Reads the existing overview page + Capabilities catalog and
+  follows its child Features catalog source paths.
 - Otherwise → **release-signal mode**. Reads one release's output from the release-notes
   pipeline and patches only `featureCoverage`/`upcomingFeatures`.
 
@@ -63,7 +65,7 @@ standards_vendor_root: ""                 # required only when standards_mode is
 
 # ─── BOOTSTRAP SOURCES (used only when overview.yaml doesn't exist yet, or force_full_refresh) ─
 existing_overview_page_path: ""            # e.g. "docs/product-overview.md" — blank if none exists
-features_page_path: ""                     # e.g. "docs/features.md"
+capabilities_catalog_yaml_path: ""         # e.g. "docs/capabilities/capabilities.yaml"
 code_repo_path: ""                         # deferred capability — leave blank for now, not an error if empty
 force_full_refresh: false                  # true = re-run bootstrap mode even if overview.yaml exists
 
@@ -96,7 +98,7 @@ ls -t {release_notes_output_dir}/*-release-evidence.yaml 2>/dev/null | head -1
 | `product_name` | ❌ | "What is the product name? (e.g. Inji Certify)" |
 | `target_users` | ❌ | "Who is this product for? (comma-separated list)" |
 | `existing_overview_page_path` | Partial — probe common paths (`docs/overview.md`, `README.md`'s Overview section) | "Path to the existing overview page, if any? (blank if none)" |
-| `features_page_path` | Partial — probe `docs/features.md`, `docs/*/features.md` | "Path to the features page, if any?" |
+| `capabilities_catalog_yaml_path` | Partial — probe `docs/capabilities/capabilities.yaml`, `capabilities.yaml` | "Path to the Capabilities catalog YAML?" |
 | `output_dir` | default: `docs/overview/` | accept default or ask |
 | release/evidence source | ✅ from `standards/content-types/release-notes.yaml` + newest evidence file | rarely needed |
 
@@ -110,7 +112,7 @@ product_name, target_users, output_dir
 ```
 
 Bootstrap mode additionally requires at least one of `existing_overview_page_path` or
-`features_page_path` to be non-empty (both blank means there's nothing to ingest).
+`capabilities_catalog_yaml_path` to be non-empty (both blank means there's nothing to ingest).
 
 ---
 
@@ -146,6 +148,13 @@ resolved through the registry; never resolve the branch again mid-run.
 (this is the `upstream_dependency` entry in the overview manifest) — resolve its `entrypoints`
 from the same resolved standards commit, don't hardcode `release-notes.yaml`'s file paths here
 either.
+
+**Also resolve, only in bootstrap mode**: the Capabilities and Features manifests from the
+registry. Read the Capabilities catalog YAML, then resolve each `featuresCatalog.source`
+relative to that YAML's directory. Verify every child file's `metadata.capabilityId` and
+`metadata.capabilityName` against its parent entry before using it. If a declared child source
+is missing or mismatched, stop with an error; do not render incomplete hierarchy data. Do not
+bootstrap from a single flattened Features page.
 
 **Always pull YAML/structured standards files with `curl`/raw content, never `WebFetch`** —
 `WebFetch` runs content through a summarizing model and returns paraphrase instead of exact YAML.
@@ -184,15 +193,17 @@ Log: `"Run mode: {MODE}"`. Everything from Step 3 onward branches on this value.
    - Any existing feature-coverage table (name + ✅/❌ status)
    - Architecture, deployment, configuration, database, upgrade, documentation, contribution
      sections
-2. Read `features_page_path`, if set. Extract per-feature name, description, and current status
-   as documented there.
-3. Cross-reference: a feature present in both sources uses `features_page` for status/description
-   (per `overview-source-precedence.yaml`), but retains the existing page's row if
-   `features_page` is silent on it — flag that case to `unresolved[]` rather than dropping it.
+2. Read `capabilities_catalog_yaml_path`, if set. Follow each capability's
+   `featuresCatalog.source` and extract per-feature names, descriptions, and page links.
+   Keep the capability ID/name with each evidence item while reconciling.
+3. Cross-reference: linked Features catalogs are the source for feature names and descriptions.
+   Use status only when explicitly stated in a child catalog or the existing overview page; do
+   not infer support solely from a feature's presence in a catalog. Retain unmatched overview
+   rows and flag them in `unresolved[]` rather than dropping them.
 4. `code_repo_path`: skip entirely if blank. This is a deferred capability, not a missing input —
    do not warn about its absence.
 
-**If neither `existing_overview_page_path` nor `features_page_path` resolved to a readable
+**If neither `existing_overview_page_path` nor `capabilities_catalog_yaml_path` resolved to a readable
 file**: stop with an ERROR — there's nothing to bootstrap from. (An operator can still hand-author
 `overview.yaml` directly against `overview-schema.yaml` in that case; this skill isn't required.)
 
@@ -224,7 +235,8 @@ Use these authorities — both resolved in Step 1 from the manifest:
 Reconciliation tasks:
 
 **Bootstrap mode:**
-1. Merge existing-page and features-page signals per field, applying `source_precedence`.
+1. Merge existing-page, Capabilities catalog, and child Features catalog signals per field,
+   applying `source_precedence`.
 2. Collect `unresolved[]` for any contradiction (see Scenario 3 in `overview-source-precedence.yaml`).
 3. Tag every item's `provenance: bootstrap_ingestion`.
 
@@ -269,7 +281,7 @@ metadata:
   lastUpdated: "{today}"
   lastUpdateSource: "bootstrap_ingestion"
 overview:
-  narrative: ""          # from existing_overview_page_path, or drafted from features_page + operator input
+  narrative: ""          # from existing_overview_page_path, or drafted from Capabilities catalog + operator input
 featureCoverage:
   features: []            # populated from reconciled evidence
 architecture: {}          # from existing_overview_page_path
